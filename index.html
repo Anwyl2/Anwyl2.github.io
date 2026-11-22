@@ -564,7 +564,8 @@
       color: #f4f4f6; font-size: clamp(2rem, 9vw, 3.25rem);
     }
     html body #view-videos .videos-header p { font-size: 1rem; line-height: 1.55; color: var(--md-on-surface-variant); max-width: 34rem; margin-top: 10px; }
-    html body #videoSearchInput { border-radius: 9999px; padding-left: 22px; }
+    html body #videoSearchInput,
+    html body #projectSearchInput { border-radius: 9999px; padding-left: 22px; }
     html body #videoAddPanel > div { padding: 24px; }
 
     .video-filter-btn {
@@ -988,6 +989,7 @@
 
         <div id="requestFormInputs" class="hidden space-y-3">
           <label for="ytSearchInput" class="block text-xs font-medium text-zinc-400">Search song on YouTube</label>
+          <p id="requestQuotaNote" class="text-xs text-zinc-500 -mt-1"></p>
           <form onsubmit="event.preventDefault(); searchYouTubeSongs();" class="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
@@ -1100,6 +1102,14 @@
           </button>
         </div>
 
+        <div class="bg-inset border border-edge rounded-xl p-3.5 space-y-1.5">
+          <p class="text-xs font-semibold text-zinc-200">A few things before you create one <span class="font-normal text-zinc-500">(totally optional, but it helps everyone)</span></p>
+          <p class="text-xs text-zinc-400 leading-relaxed">Have a quick look at the list below first, the song might already be here.</p>
+          <p class="text-xs text-zinc-400 leading-relaxed">Try to get it as accurate as you can: the right title, the right artist, and lyrics that match the song.</p>
+          <p class="text-xs text-zinc-400 leading-relaxed">Making a different version, like a live one? Put it in the title, e.g. "I Want It That Way (Live)".</p>
+          <p id="projectQuotaNote" class="text-xs text-zinc-300 pt-1"></p>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="projectSongTitle" class="block text-xs font-medium text-zinc-400 mb-1.5">Song Title *</label>
@@ -1120,6 +1130,7 @@
             <input
               type="text"
               id="projectArtistName"
+              oninput="updateProjectDuplicateWarning()"
               autocomplete="off"
               autocorrect="off"
               autocapitalize="off"
@@ -1129,6 +1140,8 @@
             />
           </div>
         </div>
+
+        <div id="projectDupWarning" class="hidden"></div>
 
         <!-- LRClib Auto-Search Results -->
         <div class="space-y-2">
@@ -1166,6 +1179,7 @@
           <input
             type="text"
             id="projectYtMusicUrl"
+            oninput="updateProjectDuplicateWarning()"
             autocomplete="off"
             placeholder="https://music.youtube.com/watch?v=..."
             class="w-full bg-inset border border-edge rounded-lg px-3.5 py-2.5 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500 min-h-[44px]"
@@ -1192,6 +1206,18 @@
       </div>
 
       <!-- Projects Grid -->
+      <div class="space-y-2">
+        <input
+          type="text"
+          id="projectSearchInput"
+          autocomplete="off"
+          oninput="setProjectSearch(this.value)"
+          placeholder="Search projects (song, artist, creator)..."
+          class="w-full bg-inset border border-edge rounded-lg px-3.5 py-2.5 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500 min-h-[44px]"
+        />
+        <p id="projectCountLabel" class="text-xs text-zinc-500"></p>
+      </div>
+
       <div id="projectsListContainer" class="space-y-3"></div>
     </section>
 
@@ -1264,6 +1290,8 @@
             <p id="profileRoleLabel" class="text-xs text-zinc-400 truncate">Community Member</p>
           </div>
         </div>
+
+        <div id="profileMeters"></div>
 
         <div>
           <label for="profileDisplayNameInput" class="block text-xs font-medium text-zinc-400 mb-1.5">Display Name *</label>
@@ -1469,6 +1497,7 @@
       activeLineSuggestionsIndex: null,
       hvEditor: null,
       showOnlyUnassigned: false,
+      projectSearch: '',
       multiSelectMode: false,
       selectedWordKeys: new Set(),
       selectedLineIndices: new Set(),
@@ -1669,6 +1698,7 @@
       }
 
       updateProfileModalPreview();
+      renderProfileMeters();
       if (modal) modal.classList.remove('hidden');
     }
 
@@ -2127,7 +2157,166 @@
     // ---------------------------------------------------------------------
     // 5. SONG REQUESTS: YOUTUBE SEARCH, SUBMIT, VOTE & ADMIN CONTROLS
     // ---------------------------------------------------------------------
+    // Limits (strict on purpose, keeps the list and the project page clean). Admin is exempt.
+    const REQUEST_LIMITS = { maxOpen: 2, perDay: 3, cooldownSeconds: 300 };
+    const PROJECT_LIMITS = { perDay: 2, cooldownSeconds: 600 };
+    const LAST_REQUEST_KEY = 'anwyl2_last_request_at';
+    const LAST_PROJECT_KEY = 'anwyl2_last_project_at';
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    function formatDuration(totalSeconds) {
+      const sec = Math.max(0, Math.ceil(totalSeconds));
+      if (sec < 60) return sec + 's';
+      const mins = Math.ceil(sec / 60);
+      if (mins < 60) return mins + ' min';
+      const hrs = Math.floor(mins / 60);
+      const rem = mins % 60;
+      return rem ? hrs + 'h ' + rem + 'm' : hrs + 'h';
+    }
+
+    function getMyOpenRequests() {
+      if (!state.user) return [];
+      return state.requests.filter(
+        (r) => r.requested_by_id === state.user.id && r.status !== 'Done'
+      );
+    }
+
+    function getMyRecentItems(list, idField) {
+      if (!state.user) return [];
+      const cutoff = Date.now() - DAY_MS;
+      return list
+        .filter((x) => x[idField] === state.user.id && (new Date(x.created_at).getTime() || 0) > cutoff)
+        .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    }
+
+    function getMyRequestsToday() {
+      return getMyRecentItems(state.requests, 'requested_by_id');
+    }
+
+    function getMyProjectsToday() {
+      return getMyRecentItems(state.projects, 'created_by_id');
+    }
+
+    // seconds until the oldest item in the rolling 24h window falls out of it
+    function secondsUntilSlotFrees(items) {
+      if (items.length === 0) return 0;
+      const oldest = new Date(items[0].created_at).getTime() || Date.now();
+      return Math.max(0, (oldest + DAY_MS - Date.now()) / 1000);
+    }
+
+    function getCooldownLeft(list, idField, storageKey, cooldownSeconds) {
+      if (!state.user) return 0;
+      let last = 0;
+      try {
+        last = Number(localStorage.getItem(storageKey + ':' + state.user.id)) || 0;
+      } catch (_e) {}
+      list.forEach((x) => {
+        if (x[idField] === state.user.id) {
+          last = Math.max(last, new Date(x.created_at).getTime() || 0);
+        }
+      });
+      return Math.max(0, Math.ceil((last + cooldownSeconds * 1000 - Date.now()) / 1000));
+    }
+
+    function getCooldownLeftSeconds() {
+      return getCooldownLeft(state.requests, 'requested_by_id', LAST_REQUEST_KEY, REQUEST_LIMITS.cooldownSeconds);
+    }
+
+    function getProjectCooldownLeftSeconds() {
+      return getCooldownLeft(state.projects, 'created_by_id', LAST_PROJECT_KEY, PROJECT_LIMITS.cooldownSeconds);
+    }
+
+    function updateRequestQuotaNote() {
+      const el = document.getElementById('requestQuotaNote');
+      if (!el) return;
+      if (!state.user || state.user.isAdmin) {
+        el.textContent = '';
+        return;
+      }
+      const open = getMyOpenRequests().length;
+      const today = getMyRequestsToday().length;
+      const slotsLeft = REQUEST_LIMITS.maxOpen - open;
+      const dayLeft = REQUEST_LIMITS.perDay - today;
+      if (dayLeft <= 0) {
+        el.textContent = "You've used today's " + REQUEST_LIMITS.perDay + ' requests. A new one opens up in ' + formatDuration(secondsUntilSlotFrees(getMyRequestsToday())) + '. You can still upvote anything.';
+      } else if (slotsLeft <= 0) {
+        el.textContent = 'Both of your ' + REQUEST_LIMITS.maxOpen + ' request slots are in use. One frees up when a song of yours is finished. You can still upvote anything.';
+      } else {
+        el.textContent = Math.min(slotsLeft, dayLeft) + ' request' + (Math.min(slotsLeft, dayLeft) === 1 ? '' : 's') + ' left right now (up to ' + REQUEST_LIMITS.maxOpen + ' waiting, ' + REQUEST_LIMITS.perDay + ' a day).';
+      }
+    }
+
+    function updateProjectQuotaNote() {
+      const el = document.getElementById('projectQuotaNote');
+      if (!el) return;
+      if (!state.user || state.user.isAdmin) {
+        el.textContent = '';
+        return;
+      }
+      const today = getMyProjectsToday().length;
+      const left = PROJECT_LIMITS.perDay - today;
+      el.textContent =
+        left <= 0
+          ? "You've made today's " + PROJECT_LIMITS.perDay + ' projects. A new one opens up in ' + formatDuration(secondsUntilSlotFrees(getMyProjectsToday())) + '.'
+          : left + ' of ' + PROJECT_LIMITS.perDay + ' new projects left today.';
+    }
+
+    // ----- Profile usage meters -----
+    function meterHtml(label, used, max, footnote) {
+      const ratio = max > 0 ? Math.min(1, used / max) : 0;
+      const color = ratio >= 1 ? '#fb7185' : ratio >= 0.5 ? '#fbbf24' : '#34d399';
+      return `
+        <div class="space-y-1.5">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-xs font-medium text-zinc-200">${escapeHtml(label)}</span>
+            <span class="text-xs font-mono text-zinc-400">${used} of ${max}</span>
+          </div>
+          <div class="hv-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${used}"><span style="width: ${Math.round(ratio * 100)}%; background: ${color};"></span></div>
+          ${footnote ? `<p class="text-[11px] text-zinc-500">${escapeHtml(footnote)}</p>` : ''}
+        </div>`;
+    }
+
+    function renderProfileMeters() {
+      const el = document.getElementById('profileMeters');
+      if (!el) return;
+      if (!state.user) {
+        el.innerHTML = '';
+        return;
+      }
+      if (state.user.isAdmin) {
+        el.innerHTML = `<div class="bg-inset border border-edge rounded-xl p-3.5"><p class="text-xs text-zinc-400">As admin you have no request or project limits.</p></div>`;
+        return;
+      }
+      const open = getMyOpenRequests().length;
+      const reqToday = getMyRequestsToday();
+      const projToday = getMyProjectsToday();
+      const reqWait = getCooldownLeftSeconds();
+      const projWait = getProjectCooldownLeftSeconds();
+
+      const reqFoot =
+        reqToday.length >= REQUEST_LIMITS.perDay
+          ? 'Next one opens in ' + formatDuration(secondsUntilSlotFrees(reqToday))
+          : reqWait > 0
+          ? 'You can send another in ' + formatDuration(reqWait)
+          : 'Resets on a rolling 24 hours';
+      const projFoot =
+        projToday.length >= PROJECT_LIMITS.perDay
+          ? 'Next one opens in ' + formatDuration(secondsUntilSlotFrees(projToday))
+          : projWait > 0
+          ? 'You can make another in ' + formatDuration(projWait)
+          : 'Resets on a rolling 24 hours';
+
+      el.innerHTML = `
+        <div class="bg-inset border border-edge rounded-xl p-3.5 space-y-3.5">
+          <p class="text-xs font-semibold text-zinc-100">Your limits <span class="font-normal text-zinc-500">(keeps things tidy for everyone)</span></p>
+          ${meterHtml('Songs waiting', open, REQUEST_LIMITS.maxOpen, 'Frees up when a request of yours is finished')}
+          ${meterHtml('Requests today', reqToday.length, REQUEST_LIMITS.perDay, reqFoot)}
+          ${meterHtml('Projects today', projToday.length, PROJECT_LIMITS.perDay, projFoot)}
+        </div>`;
+    }
+
     function updateRequestFormVisibility() {
+      updateRequestQuotaNote();
       const promptEl = document.getElementById('requestSignInPrompt');
       const inputsEl = document.getElementById('requestFormInputs');
       if (!promptEl || !inputsEl) return;
@@ -2288,6 +2477,23 @@
         return;
       }
 
+      if (!state.user.isAdmin) {
+        const todayList = getMyRequestsToday();
+        if (todayList.length >= REQUEST_LIMITS.perDay) {
+          showToast("That's your " + REQUEST_LIMITS.perDay + ' requests for today. Another opens in ' + formatDuration(secondsUntilSlotFrees(todayList)) + '.', 'info');
+          return;
+        }
+        if (getMyOpenRequests().length >= REQUEST_LIMITS.maxOpen) {
+          showToast('You already have ' + REQUEST_LIMITS.maxOpen + ' songs waiting. Once one is made, you can add another.', 'info');
+          return;
+        }
+        const wait = getCooldownLeftSeconds();
+        if (wait > 0) {
+          showToast('Hang on a moment, you can send another in ' + formatDuration(wait) + '.', 'info');
+          return;
+        }
+      }
+
       const btn = document.getElementById('submitRequestBtn');
       const payload = {
         youtube_video_id: state.selectedVideo.youtube_video_id,
@@ -2332,12 +2538,16 @@
           state.userVotedRequestIds.add(localReq.id);
         }
 
+        try {
+          localStorage.setItem(LAST_REQUEST_KEY + ':' + state.user.id, String(Date.now()));
+        } catch (_e) {}
         saveToLocalFallback();
         clearSelectedVideo();
         const searchInput = document.getElementById('ytSearchInput');
         if (searchInput) searchInput.value = '';
         updateNavBadges();
         renderRequestsList();
+        renderProfileMeters();
         showToast('Song request submitted!', 'success');
       } catch (err) {
         console.error('Submit request error:', err);
@@ -2442,6 +2652,7 @@
     function renderRequestsList() {
       const container = document.getElementById('requestsListContainer');
       if (!container) return;
+      updateRequestQuotaNote();
 
       let filtered = [...state.requests];
       if (state.requestFilter !== 'ALL') {
@@ -2577,9 +2788,73 @@
       if (!panel) return;
       const shouldShow = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
       panel.classList.toggle('hidden', !shouldShow);
+      if (shouldShow) updateProjectQuotaNote();
+    }
+
+    // ----- Duplicate check for new projects -----
+    function normalizeForMatch(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/&/g, 'and')
+        .replace(/[^a-z0-9()]+/g, '');
+    }
+
+    function findDuplicateProjects(title, artist, videoId) {
+      const t = normalizeForMatch(title);
+      const a = normalizeForMatch(artist);
+      const matches = [];
+      state.projects.forEach((p) => {
+        const sameVideo = Boolean(videoId) && p.youtube_video_id === videoId;
+        let sameSong = false;
+        if (t && normalizeForMatch(p.song_title) === t) {
+          const pa = normalizeForMatch(p.artist_name);
+          sameSong = !a || !pa || pa === a || pa.includes(a) || a.includes(pa);
+        }
+        if (sameVideo || sameSong) matches.push(p);
+      });
+      return matches;
+    }
+
+    function updateProjectDuplicateWarning() {
+      const box = document.getElementById('projectDupWarning');
+      if (!box) return;
+      const title = (document.getElementById('projectSongTitle')?.value || '').trim();
+      const artist = (document.getElementById('projectArtistName')?.value || '').trim();
+      const videoId = extractYouTubeVideoId((document.getElementById('projectYtMusicUrl')?.value || '').trim());
+      const matches = title || videoId ? findDuplicateProjects(title, artist, videoId) : [];
+
+      if (matches.length === 0) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="bg-amber-500/10 border border-amber-500/35 rounded-xl p-3.5 space-y-2.5">
+          <p class="text-xs font-semibold text-amber-300">${matches.length === 1 ? 'This one is already here' : 'These look like what you are making'}</p>
+          <div class="space-y-1.5">
+            ${matches
+              .slice(0, 3)
+              .map(
+                (m) => `
+                  <div class="flex items-center justify-between gap-2 bg-surface border border-edge rounded-lg px-3 py-2">
+                    <div class="min-w-0">
+                      <p class="text-xs font-medium text-zinc-100 truncate">${escapeHtml(m.song_title)}</p>
+                      <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(m.artist_name)} &middot; by ${escapeHtml(m.created_by_name)}</p>
+                    </div>
+                    <button type="button" onclick="toggleCreateProjectPanel(false); openProjectPlayer('${escapeAttr(m.id)}')" class="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold shrink-0 min-h-[32px]">Open it</button>
+                  </div>`
+              )
+              .join('')}
+          </div>
+          <p class="text-[11px] text-amber-200/80 leading-relaxed">You can still suggest fixes on the existing one instead of making a copy. If yours is a different version, add it to the title, like "(Live)".</p>
+        </div>
+      `;
     }
 
     function handleProjectTitleAutoSearch() {
+      updateProjectDuplicateWarning();
       clearTimeout(state.lrcDebounceTimer);
       const titleVal = (document.getElementById('projectSongTitle')?.value || '').trim();
       if (titleVal.length < 2) return;
@@ -2698,6 +2973,26 @@
       }
 
       const videoId = extractYouTubeVideoId(ytUrl);
+
+      if (findDuplicateProjects(songTitle, artistName, videoId).length > 0) {
+        updateProjectDuplicateWarning();
+        showToast('That one already exists. Have a look at the match above.', 'info');
+        return;
+      }
+
+      if (!state.user.isAdmin) {
+        const projToday = getMyProjectsToday();
+        if (projToday.length >= PROJECT_LIMITS.perDay) {
+          showToast("That's your " + PROJECT_LIMITS.perDay + ' new projects for today. Another opens in ' + formatDuration(secondsUntilSlotFrees(projToday)) + '.', 'info');
+          return;
+        }
+        const projWait = getProjectCooldownLeftSeconds();
+        if (projWait > 0) {
+          showToast('Take your time, you can make another project in ' + formatDuration(projWait) + '.', 'info');
+          return;
+        }
+      }
+
       const btn = document.getElementById('saveNewProjectBtn');
 
       const payload = {
@@ -2734,7 +3029,12 @@
         }
 
         state.projects.unshift(createdProject);
+        try {
+          localStorage.setItem(LAST_PROJECT_KEY + ':' + state.user.id, String(Date.now()));
+        } catch (_e) {}
         saveToLocalFallback();
+        updateProjectQuotaNote();
+        renderProfileMeters();
 
         document.getElementById('projectSongTitle').value = '';
         document.getElementById('projectArtistName').value = '';
@@ -2742,6 +3042,7 @@
         document.getElementById('projectYtMusicUrl').value = '';
         document.getElementById('lrcResultsList')?.classList.add('hidden');
         document.getElementById('createProjectLyricsPreview')?.classList.add('hidden');
+        updateProjectDuplicateWarning();
         toggleCreateProjectPanel(false);
 
         updateNavBadges();
@@ -2759,11 +3060,18 @@
       }
     }
 
+    function setProjectSearch(value) {
+      state.projectSearch = value || '';
+      renderProjectsList();
+    }
+
     function renderProjectsList() {
       const container = document.getElementById('projectsListContainer');
       if (!container) return;
 
       if (state.projects.length === 0) {
+        const emptyCountEl = document.getElementById('projectCountLabel');
+        if (emptyCountEl) emptyCountEl.textContent = '';
         container.innerHTML = `
           <div class="bg-surface border border-edge rounded-xl p-8 text-center space-y-1">
             <p class="text-sm font-medium text-zinc-300">No projects yet</p>
@@ -2773,7 +3081,31 @@
         return;
       }
 
-      container.innerHTML = state.projects
+      const q = (state.projectSearch || '').trim().toLowerCase();
+      const visibleProjects = q
+        ? state.projects.filter((p) =>
+            [p.song_title, p.artist_name, p.created_by_name].join(' ').toLowerCase().includes(q)
+          )
+        : state.projects;
+
+      const countEl = document.getElementById('projectCountLabel');
+      if (countEl) {
+        countEl.textContent = q
+          ? `Showing ${visibleProjects.length} of ${state.projects.length} project${state.projects.length === 1 ? '' : 's'}`
+          : `${state.projects.length} project${state.projects.length === 1 ? '' : 's'}`;
+      }
+
+      if (visibleProjects.length === 0) {
+        container.innerHTML = `
+          <div class="bg-surface border border-edge rounded-xl p-8 text-center space-y-1">
+            <p class="text-sm font-medium text-zinc-300">No projects match</p>
+            <p class="text-xs text-zinc-500">Try a different song, artist or creator name.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = visibleProjects
         .map((proj) => {
           const parsed = parseProjectDistribution(proj.synced_lyrics);
           const lineCount = parsed.lines.length;
@@ -3218,6 +3550,9 @@
 
         <!-- Progress -->
         <div id="projectProgressPanel"></div>
+
+        <!-- Labeling tip -->
+        <div id="projectLabelTip"></div>
 
         <!-- Members & Colors Panel -->
         <div id="projectMembersPanel" class="bg-surface border border-edge rounded-xl p-4 sm:p-6 space-y-4"></div>
@@ -4105,6 +4440,41 @@
       if (row) scrollLyricRowIntoView(row);
     }
 
+    const LABEL_TIP_KEY = 'anwyl2_label_tip_dismissed';
+
+    function isLabelTipDismissed() {
+      try {
+        return localStorage.getItem(LABEL_TIP_KEY) === '1';
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    function dismissLabelTip() {
+      try {
+        localStorage.setItem(LABEL_TIP_KEY, '1');
+      } catch (_e) {}
+      renderLabelTip();
+    }
+
+    function renderLabelTip() {
+      const el = document.getElementById('projectLabelTip');
+      if (!el) return;
+      if (!state.user || isLabelTipDismissed()) {
+        el.innerHTML = '';
+        return;
+      }
+      el.innerHTML = `
+        <div class="bg-inset border border-edge rounded-xl p-3.5 sm:p-4 flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <p class="text-xs font-semibold text-zinc-200">You don't have to label every line</p>
+            <p class="text-xs text-zinc-400 leading-relaxed">Skip the obvious parts. The most useful ones to mark are lines that are easy to miss, words people often mishear, and confusing spots where voices overlap. Hidden vocals count too.</p>
+          </div>
+          <button type="button" onclick="dismissLabelTip()" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-zinc-800 border border-edge text-xs text-zinc-300 shrink-0 min-h-[32px]">Got it</button>
+        </div>
+      `;
+    }
+
     function renderProjectProgress() {
       const el = document.getElementById('projectProgressPanel');
       if (!el) return;
@@ -4414,6 +4784,7 @@
       const listEl = document.getElementById('projectSyncLinesList');
       if (!listEl) return;
       renderProjectProgress();
+      renderLabelTip();
 
       const proj = state.projects.find((p) => p.id === state.activeProjectId);
       const canResync = canManageProject(proj);
@@ -4693,6 +5064,7 @@
                   <button type="button" onclick="closeHiddenVocalEditor()" class="text-xs text-zinc-400 hover:text-zinc-200 px-2 py-0.5">Cancel</button>
                 </div>
                 <input type="text" id="hvTextInput" maxlength="120" value="${escapeAttr(hvEd.text)}" oninput="setHvDraftText(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();saveHiddenVocal();}" placeholder="What do they sing? e.g. (ooh, baby)" class="w-full bg-surface border border-edge rounded-lg px-3.5 py-2 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500 min-h-[40px]" />
+                <p class="text-[11px] text-zinc-500 -mb-1">Only add ones that are easy to miss.</p>
                 <div class="flex flex-wrap items-center gap-1.5">${quick}</div>
                 <div>
                   <p class="text-xs text-zinc-400 mb-1.5">Who sings it? <span class="text-zinc-500">(2+ makes a gradient)</span></p>
