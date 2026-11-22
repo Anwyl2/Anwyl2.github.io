@@ -529,6 +529,21 @@
       transition: background-color .2s ease;
     }
     .site-footer-links button:hover, .site-footer-links a:hover { background: #38383b; color: #fff; }
+    .site-footer-contact { display: flex; align-items: center; justify-content: center; gap: 12px; padding-top: 4px; font-size: 13px; }
+    .site-footer-contact a { color: var(--md-on-surface-variant); text-decoration: none; cursor: pointer; }
+    .site-footer-contact a:hover { color: var(--md-on-surface); }
+    .site-footer-sep { color: var(--md-outline); }
+
+    /* ===== Hidden vocals ===== */
+    .hv-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px;
+      border: 1px dashed var(--md-outline); font-size: 12px; font-weight: 600; font-style: italic;
+      background: var(--md-surface-container-high); color: var(--md-on-surface); min-height: 28px;
+    }
+    .hv-chip:hover { border-style: solid; }
+    .hv-dot { width: 9px; height: 9px; border-radius: 9999px; flex-shrink: 0; }
+    .hv-progress { height: 6px; border-radius: 9999px; background: var(--md-outline); overflow: hidden; }
+    .hv-progress > span { display: block; height: 100%; background: #34d399; border-radius: 9999px; transition: width .25s ease; }
     .site-footer-bottom { padding-top: 0; display: flex; flex-direction: column; gap: 8px; }
     .site-footer-bottom p { font-size: 12px; line-height: 1.6; color: #8b8b91; }
     .site-footer-bottom p:first-child { color: var(--md-on-surface-variant); font-weight: 500; }
@@ -1203,6 +1218,11 @@
         <p>&copy; <span id="footerYear">2026</span> Anwyl 2. All rights reserved.</p>
         <p>All songs, lyrics, artwork and trademarks belong to their respective artists, labels and owners. Anwyl 2 is a fan project and is not affiliated with or endorsed by any artist or label. Lyric timing data comes from LRClib and community corrections.</p>
       </div>
+      <div class="site-footer-contact">
+        <a href="https://ko-fi.com/anwyl2" target="_blank" rel="noopener noreferrer">Support</a>
+        <span class="site-footer-sep" aria-hidden="true">|</span>
+        <a href="mailto:leejxnn@proton.me">Contact</a>
+      </div>
     </div>
   </footer>
   <script>(function(){var e=document.getElementById('footerYear');if(e)e.textContent=new Date().getFullYear();})();</script>
@@ -1447,6 +1467,8 @@
       activeBrushMemberId: null,
       activeAssignTarget: null,
       activeLineSuggestionsIndex: null,
+      hvEditor: null,
+      showOnlyUnassigned: false,
       multiSelectMode: false,
       selectedWordKeys: new Set(),
       selectedLineIndices: new Set(),
@@ -2906,6 +2928,8 @@
       state.activeBrushMemberId = null;
       state.activeAssignTarget = null;
       state.activeLineSuggestionsIndex = null;
+      state.hvEditor = null;
+      state.showOnlyUnassigned = false;
       state.multiSelectMode = false;
       state.selectedWordKeys = new Set();
       state.selectedLineIndices = new Set();
@@ -3191,6 +3215,9 @@
 
         <!-- Video Preview Card -->
         ${videoEmbedCardHtml}
+
+        <!-- Progress -->
+        <div id="projectProgressPanel"></div>
 
         <!-- Members & Colors Panel -->
         <div id="projectMembersPanel" class="bg-surface border border-edge rounded-xl p-4 sm:p-6 space-y-4"></div>
@@ -3763,6 +3790,11 @@
 
       state.activeProjectLines.forEach((line) => {
         line.lineMembers = (line.lineMembers || []).filter((id) => id !== memberId);
+        if (Array.isArray(line.hiddenVocals)) {
+          line.hiddenVocals.forEach((hv) => {
+            hv.members = (hv.members || []).filter((id) => id !== memberId);
+          });
+        }
         if (Array.isArray(line.wordMembers)) {
           line.wordMembers = line.wordMembers.map((arr) =>
             (arr || []).filter((id) => id !== memberId)
@@ -3910,6 +3942,207 @@
     }
 
     // ---------------------------------------------------------------------
+    // 8B-2. HIDDEN VOCALS (backing / ad-lib parts that are not in the lyric text)
+    //   Each line can hold any number of hidden vocals:
+    //   { id, text: 'ooh', members: [memberId, ...] }
+    // ---------------------------------------------------------------------
+    const HV_QUICK_TEXTS = ['(ooh)', '(ah)', '(yeah)', '(hey)', '(echo)', 'ad-lib', 'harmony'];
+
+    function isLineAssigned(line) {
+      if (!line) return false;
+      if ((line.lineMembers || []).length > 0) return true;
+      return (line.wordMembers || []).some((w) => Array.isArray(w) && w.length > 0);
+    }
+
+    function hiddenVocalChipsHtml(vocals, membersList, clickable, lineIndex) {
+      return (vocals || [])
+        .map((hv) => {
+          const mems = (hv.members || [])
+            .map((id) => (membersList || []).find((m) => m.id === id))
+            .filter(Boolean);
+          const cols = mems.map((m) => sanitizeHexColor(m.color));
+          const dotBg = cols.length > 0 ? buildGradientCss(cols, '90deg') : 'var(--md-outline)';
+          const who = mems.length > 0 ? mems.map((m) => escapeHtml(m.name)).join(' + ') : 'No singer';
+          const label = (hv.text || '').trim() ? escapeHtml(hv.text) : 'hidden vocal';
+          const inner = `<span class="hv-dot" style="background: ${dotBg};"></span><span>${label}</span><span class="font-normal not-italic opacity-70">&middot; ${who}</span>`;
+          return clickable
+            ? `<button type="button" class="hv-chip" title="Edit hidden vocal" onclick="event.stopPropagation(); openHiddenVocalEditor(${lineIndex}, '${escapeAttr(hv.id)}');">${inner}</button>`
+            : `<span class="hv-chip">${inner}</span>`;
+        })
+        .join('');
+    }
+
+    function openHiddenVocalEditor(lineIndex, hvId) {
+      const line = state.activeProjectLines[lineIndex];
+      if (!line || !state.user) return;
+      if (state.activeProjectMembers.length === 0) {
+        showToast('Add at least one member in "Members & Colors" above first.', 'info');
+        return;
+      }
+      const existing = hvId ? (line.hiddenVocals || []).find((h) => h.id === hvId) : null;
+      state.hvEditor = {
+        lineIndex,
+        hvId: existing ? existing.id : null,
+        text: existing ? existing.text : '',
+        members: existing ? [...(existing.members || [])] : []
+      };
+      state.activeAssignTarget = null;
+      state.activeLineSuggestionsIndex = null;
+      renderProjectSyncLinesList();
+      setTimeout(() => {
+        const inp = document.getElementById('hvTextInput');
+        if (inp) inp.focus();
+      }, 30);
+    }
+
+    function closeHiddenVocalEditor() {
+      state.hvEditor = null;
+      renderProjectSyncLinesList();
+    }
+
+    function setHvDraftText(value) {
+      if (state.hvEditor) state.hvEditor.text = value;
+    }
+
+    function useHvQuickText(value) {
+      if (!state.hvEditor) return;
+      state.hvEditor.text = value;
+      renderProjectSyncLinesList();
+    }
+
+    function toggleHvDraftMember(memberId) {
+      if (!state.hvEditor) return;
+      const arr = state.hvEditor.members;
+      const i = arr.indexOf(memberId);
+      if (i >= 0) arr.splice(i, 1);
+      else arr.push(memberId);
+      renderProjectSyncLinesList();
+    }
+
+    function saveHiddenVocal() {
+      const ed = state.hvEditor;
+      if (!ed) return;
+      const line = state.activeProjectLines[ed.lineIndex];
+      if (!line) return;
+      const text = (ed.text || '').trim();
+      if (!text && ed.members.length === 0) {
+        showToast('Type what is sung and pick at least one singer.', 'info');
+        return;
+      }
+      if (ed.members.length === 0) {
+        showToast('Pick who sings this hidden vocal.', 'info');
+        return;
+      }
+      if (!Array.isArray(line.hiddenVocals)) line.hiddenVocals = [];
+      if (ed.hvId) {
+        const hv = line.hiddenVocals.find((h) => h.id === ed.hvId);
+        if (hv) {
+          hv.text = text;
+          hv.members = [...ed.members];
+        }
+      } else {
+        line.hiddenVocals.push({
+          id: 'hv_' + Math.random().toString(36).slice(2, 8),
+          text,
+          members: [...ed.members]
+        });
+      }
+      state.hvEditor = null;
+      markSyncDirty();
+      renderProjectSyncLinesList();
+    }
+
+    function deleteHiddenVocal() {
+      const ed = state.hvEditor;
+      if (!ed || !ed.hvId) return;
+      const line = state.activeProjectLines[ed.lineIndex];
+      if (line && Array.isArray(line.hiddenVocals)) {
+        line.hiddenVocals = line.hiddenVocals.filter((h) => h.id !== ed.hvId);
+      }
+      state.hvEditor = null;
+      markSyncDirty();
+      renderProjectSyncLinesList();
+    }
+
+    function copyPreviousLineSingers(lineIndex) {
+      const prev = state.activeProjectLines[lineIndex - 1];
+      const line = state.activeProjectLines[lineIndex];
+      if (!prev || !line) return;
+      if ((prev.lineMembers || []).length === 0) {
+        showToast('The previous line has no line singer to copy.', 'info');
+        return;
+      }
+      line.lineMembers = [...prev.lineMembers];
+      markSyncDirty();
+      renderProjectSyncLinesList();
+    }
+
+    function toggleOnlyUnassigned() {
+      state.showOnlyUnassigned = !state.showOnlyUnassigned;
+      renderProjectSyncLinesList();
+    }
+
+    function jumpToNextUnassigned() {
+      const lines = state.activeProjectLines;
+      if (lines.length === 0) return;
+      const start = Math.max(state.activeLineIndex, -1);
+      let found = -1;
+      for (let step = 1; step <= lines.length; step++) {
+        const i = (start + step) % lines.length;
+        if (!isLineAssigned(lines[i])) {
+          found = i;
+          break;
+        }
+      }
+      if (found < 0) {
+        showToast('Every line has a singer. Nice!', 'success');
+        return;
+      }
+      if (state.showOnlyUnassigned) {
+        // row is already visible
+      }
+      const row = document.getElementById(`sync-line-row-${found}`);
+      if (row) scrollLyricRowIntoView(row);
+    }
+
+    function renderProjectProgress() {
+      const el = document.getElementById('projectProgressPanel');
+      if (!el) return;
+      const lines = state.activeProjectLines;
+      const total = lines.length;
+      if (total === 0) {
+        el.innerHTML = '';
+        return;
+      }
+      const assigned = lines.filter(isLineAssigned).length;
+      const hvCount = lines.reduce((n, l) => n + (l.hiddenVocals ? l.hiddenVocals.length : 0), 0);
+      const hvLines = lines.filter((l) => l.hiddenVocals && l.hiddenVocals.length > 0).length;
+      const pct = Math.round((assigned / total) * 100);
+      el.innerHTML = `
+        <div class="bg-surface border border-edge rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <h2 class="text-sm sm:text-base font-semibold text-zinc-100">Progress</h2>
+              <p class="text-xs text-zinc-400">${assigned} of ${total} lines have a singer &middot; ${hvCount} hidden vocal${hvCount === 1 ? '' : 's'} on ${hvLines} line${hvLines === 1 ? '' : 's'}</p>
+            </div>
+            <span class="text-sm font-mono text-zinc-300">${pct}%</span>
+          </div>
+          <div class="hv-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width: ${pct}%;"></span></div>
+          ${
+            state.user
+              ? `<div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="jumpToNextUnassigned()" class="px-3.5 py-2 rounded-lg bg-surface hover:bg-zinc-800 border border-edge text-xs font-medium text-zinc-200 min-h-[36px]">Jump to next unassigned</button>
+                  <button type="button" onclick="toggleOnlyUnassigned()" aria-pressed="${state.showOnlyUnassigned ? 'true' : 'false'}" class="px-3.5 py-2 rounded-lg border text-xs font-medium min-h-[36px] ${
+                    state.showOnlyUnassigned ? 'bg-zinc-100 border-zinc-100 text-zinc-950' : 'bg-surface hover:bg-zinc-800 border-edge text-zinc-300'
+                  }">Only unassigned: ${state.showOnlyUnassigned ? 'ON' : 'OFF'}</button>
+                </div>`
+              : ''
+          }
+        </div>
+      `;
+    }
+
+    // ---------------------------------------------------------------------
     // 8C. PER-LINE SUGGESTIONS INSPECTION & ACCEPT / REJECT
     // ---------------------------------------------------------------------
     function getNormalizedLineSignature(line, membersList) {
@@ -3930,7 +4163,13 @@
           .filter(Boolean)
           .sort()
       );
-      return JSON.stringify({ lineSigs, wordSigs });
+      const hvSigs = (line.hiddenVocals || [])
+        .map((hv) => ({
+          t: (hv.text || '').trim().toLowerCase(),
+          m: (hv.members || []).map((id) => memberMap.get(id)).filter(Boolean).sort()
+        }))
+        .sort((a, b) => (a.t + a.m.join()).localeCompare(b.t + b.m.join()));
+      return JSON.stringify({ lineSigs, wordSigs, hvSigs });
     }
 
     function getPendingSuggestionsForProjectLine(proj, lineIndex) {
@@ -4044,6 +4283,14 @@
           .filter(Boolean);
       });
 
+      targetLine.hiddenVocals = (proposedLine.hiddenVocals || []).map((hv) => ({
+        id: hv.id,
+        text: hv.text,
+        members: (hv.members || [])
+          .map((id) => resolveOrImportSuggestedMember(id, parsed.members))
+          .filter(Boolean)
+      }));
+
       await persistProjectDistributionSilently(proj);
 
       const stillHasDiffs = parsed.lines.some((pLine, idx) => {
@@ -4116,6 +4363,11 @@
         parsed.lines[lineIndex].wordMembers = (currentLine.wordMembers || []).map((wArr) =>
           (wArr || []).map(mapCurrentIdToSugMember).filter(Boolean)
         );
+        parsed.lines[lineIndex].hiddenVocals = (currentLine.hiddenVocals || []).map((hv) => ({
+          id: hv.id,
+          text: hv.text,
+          members: (hv.members || []).map(mapCurrentIdToSugMember).filter(Boolean)
+        }));
         sug.proposed_synced_lyrics = serializeProjectDistribution(parsed.lines, parsed.members);
       }
 
@@ -4161,6 +4413,7 @@
     function renderProjectSyncLinesList() {
       const listEl = document.getElementById('projectSyncLinesList');
       if (!listEl) return;
+      renderProjectProgress();
 
       const proj = state.projects.find((p) => p.id === state.activeProjectId);
       const canResync = canManageProject(proj);
@@ -4182,6 +4435,7 @@
 
       listEl.innerHTML = state.activeProjectLines
         .map((line, index) => {
+          if (state.showOnlyUnassigned && isLineAssigned(line)) return '';
           const isActive = index === state.activeLineIndex;
           const words = Array.isArray(line.words) ? line.words : tokenizeLineWords(line.text);
 
@@ -4405,6 +4659,52 @@
               ? `<span class="w-1.5 self-stretch rounded-full shrink-0" style="background: ${lineBgGradient};"></span>`
               : '';
 
+          const hvEd = state.hvEditor && state.hvEditor.lineIndex === index ? state.hvEditor : null;
+          const hvChips = hiddenVocalChipsHtml(line.hiddenVocals, state.activeProjectMembers, canAssignMembers, index);
+          const hvAddBtn = canAssignMembers
+            ? `<button type="button" onclick="event.stopPropagation(); openHiddenVocalEditor(${index}, null);" title="Add a hidden vocal (backing, ad-lib, harmony) to this line" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-dashed border-edge text-xs text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 min-h-[28px]">+ Hidden vocal</button>`
+            : '';
+          const hvRowHtml =
+            hvChips || hvAddBtn
+              ? `<div class="flex flex-wrap items-center gap-1.5" onclick="event.stopPropagation()">${hvChips}${hvAddBtn}</div>`
+              : '';
+          const prevCopyBtnHtml =
+            canAssignMembers && index > 0 && lineAssignedMembers.length === 0 && (state.activeProjectLines[index - 1].lineMembers || []).length > 0
+              ? `<button type="button" onclick="event.stopPropagation(); copyPreviousLineSingers(${index});" class="px-2.5 py-1 rounded-md bg-inset hover:bg-zinc-800 border border-edge text-xs text-zinc-400 hover:text-zinc-200 min-h-[30px]" title="Use the same line singer as the line above">Same as above</button>`
+              : '';
+
+          let hvEditorHtml = '';
+          if (hvEd) {
+            const quick = HV_QUICK_TEXTS.map(
+              (t) => `<button type="button" onclick="useHvQuickText('${escapeAttr(t)}')" class="px-2.5 py-1 rounded-md bg-surface hover:bg-zinc-800 border border-edge text-xs text-zinc-300">${escapeHtml(t)}</button>`
+            ).join('');
+            const memberToggles = state.activeProjectMembers
+              .map((m) => {
+                const on = hvEd.members.includes(m.id);
+                return `<button type="button" onclick="toggleHvDraftMember('${escapeAttr(m.id)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium min-h-[36px] ${
+                  on ? 'bg-zinc-800 border-zinc-200 text-white' : 'bg-surface hover:bg-zinc-800 border-edge text-zinc-400'
+                }"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${sanitizeHexColor(m.color)};"></span><span>${escapeHtml(m.name)}</span>${on ? '<span class="text-emerald-400 font-bold">&#10003;</span>' : ''}</button>`;
+              })
+              .join('');
+            hvEditorHtml = `
+              <div onclick="event.stopPropagation()" class="bg-inset border border-edgeHover rounded-xl p-3.5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-zinc-200">${hvEd.hvId ? 'Edit' : 'New'} hidden vocal <span class="font-normal text-zinc-500">(heard under or between the lyrics)</span></span>
+                  <button type="button" onclick="closeHiddenVocalEditor()" class="text-xs text-zinc-400 hover:text-zinc-200 px-2 py-0.5">Cancel</button>
+                </div>
+                <input type="text" id="hvTextInput" maxlength="120" value="${escapeAttr(hvEd.text)}" oninput="setHvDraftText(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();saveHiddenVocal();}" placeholder="What do they sing? e.g. (ooh, baby)" class="w-full bg-surface border border-edge rounded-lg px-3.5 py-2 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500 min-h-[40px]" />
+                <div class="flex flex-wrap items-center gap-1.5">${quick}</div>
+                <div>
+                  <p class="text-xs text-zinc-400 mb-1.5">Who sings it? <span class="text-zinc-500">(2+ makes a gradient)</span></p>
+                  <div class="flex flex-wrap items-center gap-2">${memberToggles}</div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  ${hvEd.hvId ? `<button type="button" onclick="deleteHiddenVocal()" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-rose-950/60 border border-edge hover:border-rose-500/40 text-xs font-medium text-rose-400 min-h-[36px]">Delete</button>` : '<span></span>'}
+                  <button type="button" onclick="saveHiddenVocal()" class="px-4 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold min-h-[36px]">${hvEd.hvId ? 'Save' : 'Add hidden vocal'}</button>
+                </div>
+              </div>`;
+          }
+
           const lineSuggestions = proj ? getPendingSuggestionsForProjectLine(proj, index) : [];
           const isSuggestionsDrawerOpen = state.activeLineSuggestionsIndex === index;
           const hasLineSuggestions = lineSuggestions.length > 0;
@@ -4539,6 +4839,7 @@
                       <div class="flex flex-wrap items-center gap-1.5 p-2.5 rounded-lg bg-inset border border-edge/80">
                         ${propWordsPreviewHtml}
                       </div>
+                      ${(proposedLine.hiddenVocals || []).length > 0 ? `<div class="flex flex-wrap items-center gap-1.5"><span class="text-[11px] text-zinc-500">Hidden vocals:</span>${hiddenVocalChipsHtml(proposedLine.hiddenVocals, parsedMembers, false, index)}</div>` : ''}
                       ${actionButtonsHtml}
                     </div>
                   `;
@@ -4594,6 +4895,7 @@
                       ${formatSecondsToLrc(line.time)}
                     </button>
                     ${lineSingerBadgeHtml}
+                    ${prevCopyBtnHtml}
                     ${lineSuggestionBtnHtml}
                   </div>
                   ${resyncControlsHtml}
@@ -4603,6 +4905,10 @@
                 <div class="flex flex-wrap items-center gap-x-1.5 gap-y-2 pt-0.5">
                   ${wordsHtml}
                 </div>
+
+                <!-- Hidden vocals -->
+                ${hvRowHtml}
+                ${hvEditorHtml}
 
                 <!-- Inline Member Assignment Drawer (when tapped) -->
                 ${inlineAssignDrawerHtml}
@@ -4824,6 +5130,7 @@
                 <div class="flex flex-wrap items-center gap-x-1.5 gap-y-2">
                   ${wordsHtml}
                 </div>
+                ${(line.hiddenVocals || []).length > 0 ? `<div class="flex flex-wrap items-center gap-1.5">${hiddenVocalChipsHtml(line.hiddenVocals, state.reviewProjectMembers, false, index)}</div>` : ''}
               </div>
             </div>
           `;
@@ -5290,7 +5597,8 @@
               text: text,
               words: words,
               lineMembers: [],
-              wordMembers: words.map(() => [])
+              wordMembers: words.map(() => []),
+              hiddenVocals: []
             });
           }
         }
@@ -5344,6 +5652,16 @@
                 : [];
             });
           }
+          if (Array.isArray(mLine.h)) {
+            pLine.hiddenVocals = mLine.h
+              .filter((hv) => hv && typeof hv === 'object')
+              .map((hv) => ({
+                id: String(hv.i || 'hv_' + Math.random().toString(36).slice(2, 8)),
+                text: String(hv.t || '').slice(0, 120),
+                members: (Array.isArray(hv.m) ? hv.m : []).filter((id) => members.some((m) => m.id === id))
+              }))
+              .filter((hv) => hv.text.trim() || hv.members.length > 0);
+          }
         });
       }
 
@@ -5367,7 +5685,10 @@
         })),
         lines: (lines || []).map((l) => ({
           l: Array.isArray(l.lineMembers) ? l.lineMembers : [],
-          w: Array.isArray(l.wordMembers) ? l.wordMembers : []
+          w: Array.isArray(l.wordMembers) ? l.wordMembers : [],
+          h: Array.isArray(l.hiddenVocals)
+            ? l.hiddenVocals.map((hv) => ({ i: hv.id, t: hv.text, m: Array.isArray(hv.members) ? hv.members : [] }))
+            : []
         }))
       };
 
