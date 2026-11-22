@@ -534,6 +534,9 @@
     .site-footer-contact a:hover { color: var(--md-on-surface); }
     .site-footer-sep { color: var(--md-outline); }
 
+    /* ===== Announcements ===== */
+    .announce-card { border-left: 4px solid #19e3e0; }
+
     /* ===== Hidden vocals ===== */
     .hv-chip {
       display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px;
@@ -826,6 +829,9 @@
       <button type="button" id="nav-projects" onclick="switchTab('projects')">Projects <span id="badge-projects">0</span></button>
     </nav>
   </header>
+
+  <!-- Announcement banner (filled by JS) -->
+  <div id="announcementBanner" class="max-w-4xl w-full mx-auto px-4"></div>
 
   <!-- Navigation drawer (opened by the three-line menu button) -->
   <div id="navDrawerOverlay" class="hidden" onclick="closeNavDrawer()"></div>
@@ -1823,6 +1829,10 @@
     }
 
     function getUnreadNotificationsCount() {
+      return getUnreadSuggestionNotificationsCount() + (state.user ? getUnreadAnnouncements().length : 0);
+    }
+
+    function getUnreadSuggestionNotificationsCount() {
       if (!state.user) return 0;
       return getMyNotifications().filter((n) => {
         if (n.project_owner_id === state.user.id || state.user.isAdmin) {
@@ -1837,6 +1847,7 @@
       renderNotificationsList();
       const modal = document.getElementById('notificationsModal');
       if (modal) modal.classList.remove('hidden');
+      markAllAnnouncementsSeen();
     }
 
     function closeNotificationsModal() {
@@ -1868,6 +1879,7 @@
         }
       }
 
+      markAllAnnouncementsSeen();
       renderAuthHeader();
       renderNotificationsList();
     }
@@ -1877,6 +1889,11 @@
       if (!container || !state.user) return;
 
       const items = getMyNotifications();
+      const annHtml = buildAnnouncementsSectionHtml();
+      if (items.length === 0 && annHtml) {
+        container.innerHTML = annHtml;
+        return;
+      }
       if (items.length === 0) {
         container.innerHTML = `
           <div class="bg-inset border border-edge rounded-xl p-6 text-center space-y-1">
@@ -1887,7 +1904,7 @@
         return;
       }
 
-      container.innerHTML = items
+      container.innerHTML = annHtml + items
         .map((item) => {
           const isIncoming =
             item.project_owner_id === state.user.id ||
@@ -2006,6 +2023,7 @@
 
     function refreshAllViews() {
       updateNavBadges();
+      renderAnnouncementBanner();
       renderVideosView();
       renderAuthHeader();
       updateRequestFormVisibility();
@@ -3198,6 +3216,11 @@
       const target = state.pendingDeleteTarget;
       if (!target) return;
       closeConfirmDeleteModal();
+
+      if (target.type === 'announcement') {
+        await deleteAnnouncement(target.id);
+        return;
+      }
 
       if (target.type === 'video') {
         await deleteCollectionVideo(target.id);
@@ -6156,6 +6179,221 @@
     }
 
     // ---------------------------------------------------------------------
+    // 11A. ANNOUNCEMENTS (admin posts, everyone sees)
+    //   Table: public.announcements (see announcements.sql). Falls back to this
+    //   browser's localStorage if Supabase is not reachable.
+    // ---------------------------------------------------------------------
+    const ANN_LS_KEY = 'anwyl2_announcements_v1';
+    const ANN_SEEN_KEY = 'anwyl2_ann_seen';
+    state.announcements = [];
+
+    function annSeenStorageKey() {
+      return ANN_SEEN_KEY + ':' + (state.user ? state.user.id : 'guest');
+    }
+
+    function getSeenAnnouncementIds() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem(annSeenStorageKey()) || '[]'));
+      } catch (_e) {
+        return new Set();
+      }
+    }
+
+    function getUnreadAnnouncements() {
+      const seen = getSeenAnnouncementIds();
+      return (state.announcements || []).filter((a) => !seen.has(String(a.id)));
+    }
+
+    function markAllAnnouncementsSeen() {
+      const seen = getSeenAnnouncementIds();
+      (state.announcements || []).forEach((a) => seen.add(String(a.id)));
+      try {
+        // keep the list from growing forever
+        localStorage.setItem(annSeenStorageKey(), JSON.stringify([...seen].slice(-100)));
+      } catch (_e) {}
+      renderAnnouncementBanner();
+      renderAuthHeader();
+    }
+
+    async function loadAnnouncements() {
+      let list = null;
+      if (isSupabaseConfigured && supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('announcements')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .limit(30);
+          if (!error && Array.isArray(data)) list = data;
+        } catch (_e) {
+          // table may not exist yet, fall back below
+        }
+      }
+      if (list) {
+        try {
+          localStorage.setItem(ANN_LS_KEY, JSON.stringify(list));
+        } catch (_e) {}
+      } else {
+        try {
+          list = JSON.parse(localStorage.getItem(ANN_LS_KEY) || '[]');
+        } catch (_e) {
+          list = [];
+        }
+      }
+      state.announcements = list;
+      renderAnnouncementBanner();
+      renderAuthHeader();
+    }
+
+    function renderAnnouncementBanner() {
+      const el = document.getElementById('announcementBanner');
+      if (!el) return;
+      const unread = getUnreadAnnouncements();
+      if (unread.length === 0) {
+        el.innerHTML = '';
+        return;
+      }
+      const a = unread[0];
+      const more = unread.length - 1;
+      el.innerHTML = `
+        <div class="pt-4">
+          <div class="announce-card bg-surface border border-edge rounded-xl p-4 flex items-start justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">A note from Anwyl 2 &middot; ${formatRelativeTime(a.created_at)}</p>
+              ${a.title ? `<p class="text-sm font-semibold text-zinc-100">${escapeHtml(a.title)}</p>` : ''}
+              <p class="text-sm text-zinc-300 leading-relaxed" style="white-space: pre-line; overflow-wrap: anywhere;">${escapeHtml(a.body)}</p>
+              ${more > 0 ? `<p class="text-xs text-zinc-500 pt-0.5">+ ${more} more new announcement${more === 1 ? '' : 's'}${state.user ? ' in your notifications' : ''}</p>` : ''}
+            </div>
+            <button type="button" onclick="markAllAnnouncementsSeen()" class="px-3.5 py-2 rounded-lg bg-inset hover:bg-zinc-800 border border-edge text-xs font-medium text-zinc-200 shrink-0 min-h-[36px]">Got it</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildAnnouncementsSectionHtml() {
+      const isAdmin = Boolean(state.user && state.user.isAdmin);
+      const list = state.announcements || [];
+      if (!isAdmin && list.length === 0) return '';
+      const seen = getSeenAnnouncementIds();
+
+      const composeHtml = isAdmin
+        ? `
+          <div class="bg-inset border border-edge rounded-xl p-3.5 space-y-2.5">
+            <p class="text-xs font-semibold text-zinc-100">Post an announcement <span class="font-normal text-zinc-500">(everyone sees it)</span></p>
+            <input type="text" id="annTitleInput" maxlength="60" placeholder="Title (optional)" class="w-full bg-surface border border-edge rounded-lg px-3.5 py-2 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500 min-h-[40px]" />
+            <textarea id="annBodyInput" rows="3" maxlength="500" placeholder="What do you want to tell everyone?" class="w-full bg-surface border border-edge rounded-lg p-3 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500"></textarea>
+            <div class="flex justify-end">
+              <button type="button" id="annSendBtn" onclick="sendAnnouncement()" class="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs sm:text-sm font-semibold min-h-[38px]">Send to everyone</button>
+            </div>
+          </div>`
+        : '';
+
+      const itemsHtml = list
+        .slice(0, 10)
+        .map((a) => {
+          const isNew = !seen.has(String(a.id));
+          return `
+            <div class="announce-card bg-inset border ${isNew ? 'border-emerald-500/50' : 'border-edge'} rounded-xl p-3.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] text-zinc-500">${isNew ? '<span class="font-semibold text-emerald-400">New</span> &middot; ' : ''}${formatRelativeTime(a.created_at)}</span>
+                ${isAdmin ? `<button type="button" onclick="promptDeleteAnnouncement('${escapeAttr(a.id)}')" class="text-xs text-zinc-500 hover:text-rose-400">Delete</button>` : ''}
+              </div>
+              ${a.title ? `<p class="text-sm font-semibold text-zinc-100">${escapeHtml(a.title)}</p>` : ''}
+              <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed" style="white-space: pre-line; overflow-wrap: anywhere;">${escapeHtml(a.body)}</p>
+            </div>`;
+        })
+        .join('');
+
+      return `
+        <div class="space-y-2.5 pb-1">
+          <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500">Announcements</p>
+          ${composeHtml}
+          ${itemsHtml}
+        </div>
+        <div class="border-t border-edge my-3"></div>
+      `;
+    }
+
+    async function sendAnnouncement() {
+      if (!state.user || !state.user.isAdmin) {
+        showToast('Only the admin can post announcements.', 'error');
+        return;
+      }
+      const title = (document.getElementById('annTitleInput')?.value || '').trim();
+      const body = (document.getElementById('annBodyInput')?.value || '').trim();
+      if (!body) {
+        showToast('Write something to send first.', 'info');
+        return;
+      }
+      const btn = document.getElementById('annSendBtn');
+      const payload = {
+        title,
+        body,
+        created_by_id: state.user.id,
+        created_by_name: state.user.name
+      };
+
+      try {
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Sending...';
+        }
+        let row;
+        if (isSupabaseConfigured && supabaseClient) {
+          const { data, error } = await supabaseClient.from('announcements').insert(payload).select().single();
+          if (error) throw error;
+          row = data;
+        } else {
+          row = { ...payload, id: 'ann-' + Date.now(), created_at: new Date().toISOString() };
+        }
+        state.announcements.unshift(row);
+        try {
+          localStorage.setItem(ANN_LS_KEY, JSON.stringify(state.announcements));
+        } catch (_e) {}
+        markAllAnnouncementsSeen();
+        renderNotificationsList();
+        showToast('Announcement sent to everyone.', 'success');
+      } catch (err) {
+        console.error('Send announcement error:', err);
+        showToast('Could not send it. Did you run announcements.sql in Supabase?', 'error');
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Send to everyone';
+        }
+      }
+    }
+
+    function promptDeleteAnnouncement(id) {
+      if (!state.user || !state.user.isAdmin) return;
+      state.pendingDeleteTarget = { type: 'announcement', id };
+      const msgEl = document.getElementById('confirmDeleteMessage');
+      if (msgEl) msgEl.textContent = 'Remove this announcement for everyone?';
+      document.getElementById('confirmDeleteModal')?.classList.remove('hidden');
+    }
+
+    async function deleteAnnouncement(id) {
+      if (!state.user || !state.user.isAdmin) return;
+      try {
+        if (isSupabaseConfigured && supabaseClient) {
+          const { data, error } = await supabaseClient.from('announcements').delete().eq('id', id).select();
+          if (error) throw error;
+          if (!data || data.length === 0) throw new Error('Not deleted: your account is not allowed to do that.');
+        }
+        state.announcements = state.announcements.filter((a) => String(a.id) !== String(id));
+        try {
+          localStorage.setItem(ANN_LS_KEY, JSON.stringify(state.announcements));
+        } catch (_e) {}
+        renderAnnouncementBanner();
+        renderAuthHeader();
+        renderNotificationsList();
+        showToast('Announcement removed.', 'info');
+      } catch (err) {
+        console.error('Delete announcement error:', err);
+        showToast(err.message || 'Could not remove it.', 'error');
+      }
+    }
+
+    // ---------------------------------------------------------------------
     // 11B. HIGHLIGHTS (COLLECTION)
     //   Stored in the existing `projects` table (no schema change):
     //   each video is a row whose synced_lyrics holds one hidden meta line
@@ -6733,6 +6971,8 @@
       }
 
       await loadAllData();
+      await loadAnnouncements();
+      setInterval(loadAnnouncements, 120000);
     });
   </script>
 <script>
