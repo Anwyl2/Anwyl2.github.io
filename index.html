@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Anwyl 2 — Song Requests &amp; Synced Lyrics</title>
-  <meta name="description" content="Line distribution videos, mostly western boybands. Request songs, vote, and fix lyrics with Anwyl 2." />
+  <meta name="description" content="Line distribution videos, mostly western boybands. Share song suggestions privately and help improve lyrics with Anwyl 2." />
   <meta name="theme-color" content="#121212" />
   <script>
     (function () {
@@ -895,10 +895,10 @@
       <div class="space-y-4 max-w-2xl">
         <h1 class="mont text-3xl sm:text-5xl font-extrabold leading-[1.1] tracking-tight text-zinc-100">Anwyl <span class="hero-two">2</span></h1>
         <p class="text-sm sm:text-base text-zinc-300 leading-relaxed">
-          Line distribution videos for western boy band songs. Request songs, vote on what comes next, and help correct lyrics.
+          Line distribution videos for western boy band songs. Share a song suggestion privately and help correct lyrics.
         </p>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
-          <button type="button" onclick="switchTab('requests')" class="px-5 py-2.5 rounded-lg bg-[#19e3e0] hover:bg-[#5ff0ee] text-zinc-950 text-sm font-bold transition-colors min-h-[42px]">Request a song</button>
+          <button type="button" onclick="switchTab('requests')" class="px-5 py-2.5 rounded-lg bg-[#19e3e0] hover:bg-[#5ff0ee] text-zinc-950 text-sm font-bold transition-colors min-h-[42px]">Send a request</button>
           <button type="button" onclick="switchTab('projects')" class="px-5 py-2.5 rounded-lg border border-edgeHover hover:bg-zinc-800 text-zinc-100 text-sm font-semibold transition-colors min-h-[42px]">Browse projects</button>
           <a href="https://youtube.com/@leejxnz" id="homeYoutubeLink" target="_blank" rel="noopener noreferrer" class="text-sm text-zinc-300 hover:text-white underline decoration-zinc-600 underline-offset-4 hover:decoration-[#19e3e0] py-2">Watch on YouTube &rarr;</a>
         </div>
@@ -922,7 +922,7 @@
       <div class="max-w-2xl space-y-5">
         <h2 class="mont text-xl sm:text-2xl font-extrabold text-zinc-100">How each video is made</h2>
         <ol class="space-y-4">
-          <li class="flex gap-4"><span class="mont shrink-0 w-7 h-7 rounded-full border border-edgeHover text-xs font-bold text-[#19e3e0] flex items-center justify-center">1</span><p class="text-sm text-zinc-300"><b class="text-zinc-100">Song selection.</b> Chosen from the most voted requests.</p></li>
+          <li class="flex gap-4"><span class="mont shrink-0 w-7 h-7 rounded-full border border-edgeHover text-xs font-bold text-[#19e3e0] flex items-center justify-center">1</span><p class="text-sm text-zinc-300"><b class="text-zinc-100">Song selection.</b> Songs are chosen by me, with private viewer suggestions kindly taken into account.</p></li>
           <li class="flex gap-4"><span class="mont shrink-0 w-7 h-7 rounded-full border border-edgeHover text-xs font-bold text-[#19e3e0] flex items-center justify-center">2</span><p class="text-sm text-zinc-300"><b class="text-zinc-100">Synced lyrics.</b> Timestamps are imported and checked line by line.</p></li>
           <li class="flex gap-4"><span class="mont shrink-0 w-7 h-7 rounded-full border border-edgeHover text-xs font-bold text-[#19e3e0] flex items-center justify-center">3</span><p class="text-sm text-zinc-300"><b class="text-zinc-100">Line assignment.</b> Each line, and individual words where parts overlap, is assigned to a member.</p></li>
           <li class="flex gap-4"><span class="mont shrink-0 w-7 h-7 rounded-full border border-edgeHover text-xs font-bold text-[#19e3e0] flex items-center justify-center">4</span><p class="text-sm text-zinc-300"><b class="text-zinc-100">Export and publish.</b> Video and thumbnail are exported and uploaded. Viewer corrections are applied afterward.</p></li>
@@ -933,8 +933,8 @@
       <div class="max-w-2xl space-y-4">
         <h2 class="mont text-xl sm:text-2xl font-extrabold text-zinc-100">What you can do here</h2>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="rounded-xl border border-edge bg-surface p-4 space-y-1.5"><div class="mont text-sm font-extrabold text-[#19e3e0]">Request</div><p class="text-xs text-zinc-300 leading-relaxed">Search YouTube and ask for the song you want to see next.</p></div>
-          <div class="rounded-xl border border-edge bg-surface p-4 space-y-1.5"><div class="mont text-sm font-extrabold text-[#19e3e0]">Vote</div><p class="text-xs text-zinc-300 leading-relaxed">Upvote requests with one tap, no account needed. The most voted songs get picked first.</p></div>
+          <div class="rounded-xl border border-edge bg-surface p-4 space-y-1.5"><div class="mont text-sm font-extrabold text-[#19e3e0]">Request</div><p class="text-xs text-zinc-300 leading-relaxed">Share a song suggestion privately. Each one is read with appreciation.</p></div>
+          <div class="rounded-xl border border-edge bg-surface p-4 space-y-1.5"><div class="mont text-sm font-extrabold text-[#19e3e0]">Browse</div><p class="text-xs text-zinc-300 leading-relaxed">Projects, synced lyrics and the collection are open to everyone.</p></div>
           <div class="rounded-xl border border-edge bg-surface p-4 space-y-1.5"><div class="mont text-sm font-extrabold text-[#19e3e0]">Fix lyrics</div><p class="text-xs text-zinc-300 leading-relaxed">Spot a wrong word or line? Suggest a correction on any project.</p></div>
         </div>
       </div>
@@ -977,13 +977,21 @@
     <section id="view-requests" class="hidden space-y-5">
       <div class="space-y-1">
         <h1 class="text-xl sm:text-2xl font-semibold text-zinc-100">Song Requests</h1>
-        <p class="text-xs sm:text-sm text-zinc-400">Search YouTube to request a song for a line distribution video, or upvote existing requests.</p>
+        <p class="text-xs sm:text-sm text-zinc-400">Thank you for sharing a song suggestion. Your request is private and seen only by me. I read each one with appreciation, though I may not be able to make every song.</p>
       </div>
 
-      <!-- Request Song Form Card -->
+      <!-- Admin only: pause switch -->
+      <div id="requestsAdminBar" class="hidden"></div>
+
+      <!-- Shown to everyone while requests are paused -->
+      <div id="requestsPausedBanner" class="hidden bg-surface border border-edge rounded-xl px-4 py-3 text-sm text-zinc-300">
+        Requests paused, I'm doing my own picks for now.
+      </div>
+
+      <!-- Request form card -->
       <div id="requestFormCard" class="bg-surface border border-edge rounded-xl p-4 sm:p-5 space-y-4">
         <div id="requestSignInPrompt" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p class="text-xs sm:text-sm text-zinc-300">Sign in with Google to request songs. Anyone can upvote with one tap, no account needed.</p>
+          <p class="text-xs sm:text-sm text-zinc-300">Please sign in with Google to send a request. Your request will remain private.</p>
           <button
             type="button"
             onclick="handleGoogleSignIn()"
@@ -993,86 +1001,66 @@
           </button>
         </div>
 
-        <div id="requestFormInputs" class="hidden space-y-3">
-          <label for="ytSearchInput" class="block text-xs font-medium text-zinc-400">Search song on YouTube</label>
-          <p id="requestQuotaNote" class="text-xs text-zinc-500 -mt-1"></p>
-          <form onsubmit="event.preventDefault(); searchYouTubeSongs();" class="flex flex-col sm:flex-row gap-2">
-            <input
-              type="text"
-              id="ytSearchInput"
-              autocomplete="off"
-              placeholder="e.g. Backstreet Boys I Want It That Way"
-              class="w-full flex-1 bg-inset border border-edge rounded-lg px-3.5 py-2.5 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500 min-h-[44px]"
-            />
-            <button
-              type="submit"
-              id="ytSearchBtn"
-              class="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-sm font-semibold transition-colors min-h-[44px] shrink-0"
-            >
-              Search
-            </button>
+        <div id="requestFormInputs" class="hidden">
+          <form id="requestForm" onsubmit="event.preventDefault(); submitSongRequest();" class="space-y-3" autocomplete="off">
+            <div>
+              <label for="reqTitleInput" class="block text-xs font-medium text-zinc-400 mb-1.5">Song Title</label>
+              <input
+                type="text"
+                id="reqTitleInput"
+                maxlength="120"
+                class="w-full bg-inset border border-edge rounded-lg px-3.5 py-2.5 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500 min-h-[44px]"
+              />
+            </div>
+            <div>
+              <label for="reqArtistInput" class="block text-xs font-medium text-zinc-400 mb-1.5">Artist Name</label>
+              <input
+                type="text"
+                id="reqArtistInput"
+                maxlength="120"
+                class="w-full bg-inset border border-edge rounded-lg px-3.5 py-2.5 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500 min-h-[44px]"
+              />
+            </div>
+            <div>
+              <label for="reqLinkInput" class="block text-xs font-medium text-zinc-400 mb-1.5">Link <span class="text-zinc-500 font-normal">(optional)</span></label>
+              <input
+                type="text"
+                inputmode="url"
+                id="reqLinkInput"
+                maxlength="300"
+                class="w-full bg-inset border border-edge rounded-lg px-3.5 py-2.5 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500 min-h-[44px]"
+              />
+            </div>
+            <div>
+              <label for="reqNoteInput" class="block text-xs font-medium text-zinc-400 mb-1.5">Note <span class="text-zinc-500 font-normal">(optional)</span></label>
+              <input
+                type="text"
+                id="reqNoteInput"
+                maxlength="140"
+                class="w-full bg-inset border border-edge rounded-lg px-3.5 py-2.5 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500 min-h-[44px]"
+              />
+            </div>
+            <p id="requestQuotaNote" class="text-xs text-zinc-500"></p>
+            <div class="flex justify-end">
+              <button
+                type="submit"
+                id="submitRequestBtn"
+                class="px-5 py-2.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-sm font-semibold transition-colors min-h-[44px]"
+              >
+                Send
+              </button>
+            </div>
           </form>
 
-          <!-- YouTube Search Results -->
-          <div id="ytResultsContainer" class="hidden space-y-2 pt-1"></div>
-
-          <!-- Selected Video Confirmation Box -->
-          <div id="selectedVideoBox" class="hidden bg-inset border border-edgeHover rounded-xl p-3.5 space-y-3">
-            <div class="flex items-center gap-3">
-              <img
-                id="selectedVideoThumb"
-                src=""
-                alt="Selected YouTube video thumbnail"
-                class="w-24 h-14 object-cover rounded-lg border border-edge shrink-0 bg-zinc-900"
-              />
-              <div class="min-w-0 flex-1">
-                <p id="selectedVideoTitle" class="text-sm font-medium text-zinc-100 line-clamp-2"></p>
-                <p id="selectedVideoChannel" class="text-xs text-zinc-400 truncate mt-0.5"></p>
-              </div>
-            </div>
-            <div class="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onclick="clearSelectedVideo()"
-                class="px-3.5 py-2 rounded-lg bg-surface hover:bg-zinc-800 border border-edge text-xs text-zinc-300 min-h-[38px]"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                id="submitRequestBtn"
-                onclick="submitSongRequest()"
-                class="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs sm:text-sm font-semibold transition-colors min-h-[38px]"
-              >
-                Submit Request
-              </button>
-            </div>
-          </div>
+          <p id="requestThanks" class="hidden text-sm text-zinc-200 py-6 text-center">Thanks, sent!</p>
         </div>
       </div>
 
-      <!-- Filter & Sort Bar -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-1.5" id="statusFilterGroup">
-          <button type="button" onclick="setRequestFilter('ALL')" data-filter="ALL" class="req-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-100 text-zinc-950">All</button>
-          <button type="button" onclick="setRequestFilter('Noted')" data-filter="Noted" class="req-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-surface border border-edge text-zinc-400 hover:text-zinc-200">Noted</button>
-          <button type="button" onclick="setRequestFilter('In Progress')" data-filter="In Progress" class="req-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-surface border border-edge text-zinc-400 hover:text-zinc-200">In Progress</button>
-          <button type="button" onclick="setRequestFilter('Done')" data-filter="Done" class="req-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-surface border border-edge text-zinc-400 hover:text-zinc-200">Done</button>
-        </div>
-
-        <select
-          id="requestSortSelect"
-          onchange="setRequestSort(this.value)"
-          aria-label="Sort song requests"
-          class="bg-surface border border-edge rounded-lg px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-zinc-500 min-h-[38px]"
-        >
-          <option value="votes">Most Voted</option>
-          <option value="newest">Newest First</option>
-        </select>
+      <!-- Admin only: plain list of all requests -->
+      <div id="adminRequestsSection" class="hidden space-y-2">
+        <h2 class="text-sm font-medium text-zinc-400">All requests</h2>
+        <div id="requestsListContainer" class="bg-surface border border-edge rounded-xl"></div>
       </div>
-
-      <!-- Requests List -->
-      <div id="requestsListContainer" class="space-y-2.5"></div>
     </section>
 
     <!-- ===================================================================
@@ -1270,7 +1258,7 @@
     aria-labelledby="profileModalTitle"
     class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
   >
-    <div class="bg-surface border border-edge rounded-xl max-w-md w-full p-5 space-y-4">
+    <div class="bg-surface border border-edge rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="profileModalTitle" class="text-base font-semibold text-zinc-100">Your Profile</h3>
         <button
@@ -1298,6 +1286,8 @@
         </div>
 
         <div id="profileMeters"></div>
+
+        <div id="profileMyRequests"></div>
 
         <div>
           <label for="profileDisplayNameInput" class="block text-xs font-medium text-zinc-400 mb-1.5">Display Name *</label>
@@ -1458,8 +1448,7 @@
         title: "Backstreet Boys - I Want It That Way (Official HD Video)",
         channel_title: 'Backstreet Boys',
         thumbnail_url: 'https://i.ytimg.com/vi/4fndeDfaWCg/mqdefault.jpg',
-        status: 'In Progress',
-        votes_count: 14,
+        status: 'Noted',
         requested_by_id: 'sample-user',
         requested_by_name: 'Anwyl 2',
         created_at: new Date(Date.now() - 86400000 * 2).toISOString()
@@ -1489,11 +1478,11 @@
       user: null,
       activeTab: 'home',
       requests: [],
-      userVotedRequestIds: new Set(),
       guestId: null,
-      requestFilter: 'ALL',
-      requestSort: 'votes',
-      selectedVideo: null,
+      requestSent: false,
+      requestsPaused: false,
+      settingsRowId: null,
+      projStatusEditingId: null,
       projects: [],
       activeProjectId: null,
       activeProjectLines: [],
@@ -1539,20 +1528,18 @@
     function loadFromLocalFallback() {
       try {
         const rawReq = localStorage.getItem(LOCAL_STORAGE_KEYS.REQUESTS);
-        const rawVotes = localStorage.getItem(LOCAL_STORAGE_KEYS.VOTES);
         const rawProj = localStorage.getItem(LOCAL_STORAGE_KEYS.PROJECTS);
         const rawSug = localStorage.getItem(LOCAL_STORAGE_KEYS.SUGGESTIONS);
 
-        state.requests = rawReq ? JSON.parse(rawReq) : [...SAMPLE_REQUESTS];
+        state.requests = viewerRequests(rawReq ? JSON.parse(rawReq) : [...SAMPLE_REQUESTS]);
         state.projects = rawProj ? JSON.parse(rawProj) : [...SAMPLE_PROJECTS];
-        state.userVotedRequestIds = new Set(rawVotes ? JSON.parse(rawVotes) : []);
-        state.suggestions = rawSug ? JSON.parse(rawSug) : [];
+        state.suggestions = viewerSuggestions(rawSug ? JSON.parse(rawSug) : []);
         loadCollectionLocal();
+        loadSettingsLocal();
       } catch (err) {
         console.error('Local fallback cache load error:', err);
-        state.requests = [...SAMPLE_REQUESTS];
+        state.requests = viewerRequests([...SAMPLE_REQUESTS]);
         state.projects = [...SAMPLE_PROJECTS];
-        state.userVotedRequestIds = new Set();
         state.suggestions = [];
       }
     }
@@ -1560,12 +1547,56 @@
     function saveToLocalFallback() {
       try {
         localStorage.setItem(LOCAL_STORAGE_KEYS.REQUESTS, JSON.stringify(state.requests));
-        localStorage.setItem(LOCAL_STORAGE_KEYS.VOTES, JSON.stringify([...state.userVotedRequestIds]));
         localStorage.setItem(LOCAL_STORAGE_KEYS.PROJECTS, JSON.stringify(state.projects));
         localStorage.setItem(LOCAL_STORAGE_KEYS.SUGGESTIONS, JSON.stringify(state.suggestions));
         saveCollectionLocal();
       } catch (err) {
         console.error('Local fallback cache save error:', err);
+      }
+    }
+
+    // ----- Privacy helpers: requests and suggestions are only visible to their owner (admin sees all) -----
+    function viewerRequests(list) {
+      const arr = Array.isArray(list) ? list : [];
+      if (!state.user) return [];
+      if (state.user.isAdmin) return arr;
+      return arr.filter((r) => r.requested_by_id === state.user.id);
+    }
+
+    function viewerSuggestions(list) {
+      const arr = Array.isArray(list) ? list : [];
+      if (!state.user) return [];
+      if (state.user.isAdmin) return arr;
+      return arr.filter((s) => s.suggester_id === state.user.id || s.project_owner_id === state.user.id);
+    }
+
+    async function fetchRequestsForViewer() {
+      if (!state.user) {
+        state.requests = [];
+        return;
+      }
+      let query = supabaseClient.from('song_requests').select('*').order('created_at', { ascending: false });
+      if (!state.user.isAdmin) query = query.eq('requested_by_id', state.user.id);
+      const { data, error } = await query;
+      if (error) throw error;
+      state.requests = viewerRequests(data || []);
+    }
+
+    async function fetchSuggestionsForViewer() {
+      if (!state.user) {
+        state.suggestions = [];
+        return;
+      }
+      let query = supabaseClient.from('project_suggestions').select('*').order('created_at', { ascending: false });
+      if (!state.user.isAdmin) {
+        query = query.or('suggester_id.eq.' + state.user.id + ',project_owner_id.eq.' + state.user.id);
+      }
+      const { data, error } = await query;
+      if (!error && Array.isArray(data)) {
+        state.suggestions = viewerSuggestions(data);
+      } else {
+        const rawSug = localStorage.getItem(LOCAL_STORAGE_KEYS.SUGGESTIONS);
+        if (rawSug) state.suggestions = viewerSuggestions(JSON.parse(rawSug));
       }
     }
 
@@ -1599,8 +1630,8 @@
       };
     }
 
-    // ----- One-tap guest voting (Supabase anonymous sign-in) -----
-    // Guests are NOT treated as signed-in users (state.user stays null), they can only vote.
+    // ----- Session handling -----
+    // Old anonymous (guest) sessions are never treated as signed-in users (state.user stays null).
     function applySupabaseSession(session) {
       const u = session && session.user;
       if (u && u.is_anonymous) {
@@ -1613,20 +1644,6 @@
         state.user = null;
         state.guestId = null;
       }
-    }
-
-    function getVoterId() {
-      return (state.user && state.user.id) || state.guestId || null;
-    }
-
-    async function ensureVoterId() {
-      const existing = getVoterId();
-      if (existing) return existing;
-      if (!isSupabaseConfigured || !supabaseClient) return null;
-      const { data, error } = await supabaseClient.auth.signInAnonymously();
-      if (error) throw error;
-      state.guestId = data && data.user ? data.user.id : null;
-      return state.guestId;
     }
 
     async function handleGoogleSignIn() {
@@ -1657,7 +1674,9 @@
       }
       state.user = null;
       state.guestId = null;
-      state.userVotedRequestIds = new Set();
+      state.requests = [];
+      state.suggestions = [];
+      state.requestSent = false;
       renderVideosView();
       renderAuthHeader();
       updateRequestFormVisibility();
@@ -1705,6 +1724,7 @@
 
       updateProfileModalPreview();
       renderProfileMeters();
+      renderMyRequests();
       if (modal) modal.classList.remove('hidden');
     }
 
@@ -1960,54 +1980,20 @@
       }
 
       try {
-        const [reqRes, votesRes, projRes] = await Promise.all([
-          supabaseClient
-            .from('song_requests')
-            .select('*')
-            .order('created_at', { ascending: false }),
-          supabaseClient
-            .from('request_votes')
-            .select('request_id, user_id'),
-          supabaseClient
-            .from('projects')
-            .select('*')
-            .order('created_at', { ascending: false })
-        ]);
-
-        if (reqRes.error) throw reqRes.error;
-        if (votesRes.error) throw votesRes.error;
+        const projRes = await supabaseClient
+          .from('projects')
+          .select('*')
+          .order('created_at', { ascending: false });
         if (projRes.error) throw projRes.error;
 
+        // Requests and suggestions are private: admin loads all, a signed-in viewer loads only their own.
+        await fetchRequestsForViewer();
         try {
-          const sugRes = await supabaseClient
-            .from('project_suggestions')
-            .select('*')
-            .order('created_at', { ascending: false });
-          if (!sugRes.error && Array.isArray(sugRes.data)) {
-            state.suggestions = sugRes.data;
-          } else {
-            const rawSug = localStorage.getItem(LOCAL_STORAGE_KEYS.SUGGESTIONS);
-            if (rawSug) state.suggestions = JSON.parse(rawSug);
-          }
+          await fetchSuggestionsForViewer();
         } catch (_sugErr) {
           const rawSug = localStorage.getItem(LOCAL_STORAGE_KEYS.SUGGESTIONS);
-          if (rawSug) state.suggestions = JSON.parse(rawSug);
+          if (rawSug) state.suggestions = viewerSuggestions(JSON.parse(rawSug));
         }
-
-        const voteCounts = {};
-        const myVotes = new Set();
-        (votesRes.data || []).forEach((v) => {
-          voteCounts[v.request_id] = (voteCounts[v.request_id] || 0) + 1;
-          if (getVoterId() && v.user_id === getVoterId()) {
-            myVotes.add(v.request_id);
-          }
-        });
-
-        state.requests = (reqRes.data || []).map((r) => ({
-          ...r,
-          votes_count: voteCounts[r.id] || 0
-        }));
-        state.userVotedRequestIds = myVotes;
         splitCollectionRows(projRes.data || []);
         state.supabaseOffline = false;
 
@@ -2089,7 +2075,7 @@
     function updateNavBadges() {
       const reqBadge = document.getElementById('badge-requests');
       const projBadge = document.getElementById('badge-projects');
-      if (reqBadge) reqBadge.textContent = state.requests.length;
+      if (reqBadge) reqBadge.textContent = '';
       if (projBadge) projBadge.textContent = state.projects.length;
     }
 
@@ -2173,10 +2159,10 @@
     }
 
     // ---------------------------------------------------------------------
-    // 5. SONG REQUESTS: YOUTUBE SEARCH, SUBMIT, VOTE & ADMIN CONTROLS
+    // 5. SONG REQUESTS: PRIVATE FEEDBACK FORM, MY REQUESTS & ADMIN LIST
     // ---------------------------------------------------------------------
-    // Limits (strict on purpose, keeps the list and the project page clean). Admin is exempt.
-    const REQUEST_LIMITS = { maxOpen: 2, perDay: 3, cooldownSeconds: 300 };
+    // Quiet anti-spam limits only (nothing is shown unless one is hit). Admin is exempt.
+    const REQUEST_LIMITS = { perDay: 3, cooldownSeconds: 300 };
     const PROJECT_LIMITS = { perDay: 2, cooldownSeconds: 600 };
     const LAST_REQUEST_KEY = 'anwyl2_last_request_at';
     const LAST_PROJECT_KEY = 'anwyl2_last_project_at';
@@ -2190,13 +2176,6 @@
       const hrs = Math.floor(mins / 60);
       const rem = mins % 60;
       return rem ? hrs + 'h ' + rem + 'm' : hrs + 'h';
-    }
-
-    function getMyOpenRequests() {
-      if (!state.user) return [];
-      return state.requests.filter(
-        (r) => r.requested_by_id === state.user.id && r.status !== 'Done'
-      );
     }
 
     function getMyRecentItems(list, idField) {
@@ -2251,17 +2230,10 @@
         el.textContent = '';
         return;
       }
-      const open = getMyOpenRequests().length;
-      const today = getMyRequestsToday().length;
-      const slotsLeft = REQUEST_LIMITS.maxOpen - open;
-      const dayLeft = REQUEST_LIMITS.perDay - today;
-      if (dayLeft <= 0) {
-        el.textContent = "You've used today's " + REQUEST_LIMITS.perDay + ' requests. A new one opens up in ' + formatDuration(secondsUntilSlotFrees(getMyRequestsToday())) + '. You can still upvote anything.';
-      } else if (slotsLeft <= 0) {
-        el.textContent = 'Both of your ' + REQUEST_LIMITS.maxOpen + ' request slots are in use. One frees up when a song of yours is finished. You can still upvote anything.';
-      } else {
-        el.textContent = Math.min(slotsLeft, dayLeft) + ' request' + (Math.min(slotsLeft, dayLeft) === 1 ? '' : 's') + ' left right now (up to ' + REQUEST_LIMITS.maxOpen + ' waiting, ' + REQUEST_LIMITS.perDay + ' a day).';
-      }
+      el.textContent =
+        getMyRequestsToday().length >= REQUEST_LIMITS.perDay
+          ? "That's plenty for today, you can send more tomorrow."
+          : '';
     }
 
     function updateProjectQuotaNote() {
@@ -2297,26 +2269,12 @@
     function renderProfileMeters() {
       const el = document.getElementById('profileMeters');
       if (!el) return;
-      if (!state.user) {
+      if (!state.user || state.user.isAdmin) {
         el.innerHTML = '';
         return;
       }
-      if (state.user.isAdmin) {
-        el.innerHTML = `<div class="bg-inset border border-edge rounded-xl p-3.5"><p class="text-xs text-zinc-400">As admin you have no request or project limits.</p></div>`;
-        return;
-      }
-      const open = getMyOpenRequests().length;
-      const reqToday = getMyRequestsToday();
       const projToday = getMyProjectsToday();
-      const reqWait = getCooldownLeftSeconds();
       const projWait = getProjectCooldownLeftSeconds();
-
-      const reqFoot =
-        reqToday.length >= REQUEST_LIMITS.perDay
-          ? 'Next one opens in ' + formatDuration(secondsUntilSlotFrees(reqToday))
-          : reqWait > 0
-          ? 'You can send another in ' + formatDuration(reqWait)
-          : 'Resets on a rolling 24 hours';
       const projFoot =
         projToday.length >= PROJECT_LIMITS.perDay
           ? 'Next one opens in ' + formatDuration(secondsUntilSlotFrees(projToday))
@@ -2326,198 +2284,196 @@
 
       el.innerHTML = `
         <div class="bg-inset border border-edge rounded-xl p-3.5 space-y-3.5">
-          <p class="text-xs font-semibold text-zinc-100">Your limits <span class="font-normal text-zinc-500">(keeps things tidy for everyone)</span></p>
-          ${meterHtml('Songs waiting', open, REQUEST_LIMITS.maxOpen, 'Frees up when a request of yours is finished')}
-          ${meterHtml('Requests today', reqToday.length, REQUEST_LIMITS.perDay, reqFoot)}
           ${meterHtml('Projects today', projToday.length, PROJECT_LIMITS.perDay, projFoot)}
         </div>`;
     }
 
+    // ----- Request helpers. The link + note ride in the existing thumbnail_url column as a hidden meta string. -----
+    const REQ_META_PREFIX = 'anwyl-req:';
+    let requestThanksTimer = null;
+
+    function parseRequestMeta(req) {
+      const raw = String((req && req.thumbnail_url) || '');
+      if (!raw.startsWith(REQ_META_PREFIX)) return {};
+      try {
+        const obj = JSON.parse(raw.slice(REQ_META_PREFIX.length));
+        return obj && typeof obj === 'object' ? obj : {};
+      } catch (_e) {
+        return {};
+      }
+    }
+
+    function safeHttpUrl(u) {
+      const t = String(u || '').trim();
+      return /^https?:\/\//i.test(t) ? t : '';
+    }
+
+    function getRequestLink(req) {
+      const fromMeta = safeHttpUrl(parseRequestMeta(req).link);
+      if (fromMeta) return fromMeta;
+      const vid = String((req && req.youtube_video_id) || '');
+      // older requests were picked from YouTube search and keep their video link
+      if (/^[A-Za-z0-9_-]{11}$/.test(vid) && !vid.startsWith('req-')) {
+        return 'https://www.youtube.com/watch?v=' + vid;
+      }
+      return '';
+    }
+
+    function getRequestNote(req) {
+      return String(parseRequestMeta(req).note || '');
+    }
+
+    // Stored values stay as before ('Noted' / 'Done'). Display is Pending / Paused / Done.
+    function getRequestStatus(req) {
+      if (req.status === 'Done') return 'Done';
+      if (req.status === 'Paused' || parseRequestMeta(req).paused) return 'Paused';
+      return 'Pending';
+    }
+
+    function formatShortDate(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    // ----- Requests paused (hidden settings row in the existing `projects` table) -----
+    async function setRequestsPaused(paused) {
+      if (!state.user || !state.user.isAdmin) return;
+      const previous = state.requestsPaused;
+      state.requestsPaused = Boolean(paused);
+      try {
+        localStorage.setItem(REQUESTS_PAUSED_LS_KEY, paused ? '1' : '0');
+      } catch (_e) {}
+      updateRequestFormVisibility();
+
+      if (!isSupabaseConfigured || !supabaseClient) return;
+      const line = SETTINGS_META_PREFIX + JSON.stringify({ v: 1, requestsPaused: Boolean(paused) }) + ']';
+      try {
+        if (state.settingsRowId) {
+          const { error } = await supabaseClient
+            .from('projects')
+            .update({ synced_lyrics: line })
+            .eq('id', state.settingsRowId);
+          if (error) throw error;
+        } else {
+          const { data, error } = await supabaseClient
+            .from('projects')
+            .insert({
+              song_title: '(site settings)',
+              artist_name: '-',
+              synced_lyrics: line,
+              yt_music_url: '',
+              youtube_video_id: '',
+              created_by_id: state.user.id,
+              created_by_name: state.user.name
+            })
+            .select()
+            .single();
+          if (error) throw error;
+          state.settingsRowId = data.id;
+        }
+      } catch (err) {
+        console.error('Pause setting error:', err);
+        state.requestsPaused = previous;
+        try {
+          localStorage.setItem(REQUESTS_PAUSED_LS_KEY, previous ? '1' : '0');
+        } catch (_e) {}
+        updateRequestFormVisibility();
+        showToast('Could not save that setting.', 'error');
+      }
+    }
+
     function updateRequestFormVisibility() {
       updateRequestQuotaNote();
-      const promptEl = document.getElementById('requestSignInPrompt');
-      const inputsEl = document.getElementById('requestFormInputs');
-      if (!promptEl || !inputsEl) return;
+      const el = (id) => document.getElementById(id);
+      const card = el('requestFormCard');
+      const promptEl = el('requestSignInPrompt');
+      const inputsEl = el('requestFormInputs');
+      if (!card || !promptEl || !inputsEl) return;
 
-      if (state.user) {
-        promptEl.classList.add('hidden');
-        inputsEl.classList.remove('hidden');
-      } else {
-        promptEl.classList.remove('hidden');
-        inputsEl.classList.add('hidden');
-      }
-    }
+      const isAdmin = Boolean(state.user && state.user.isAdmin);
+      const paused = Boolean(state.requestsPaused);
 
-    async function searchYouTubeSongs() {
-      const inputEl = document.getElementById('ytSearchInput');
-      const resultsEl = document.getElementById('ytResultsContainer');
-      const btnEl = document.getElementById('ytSearchBtn');
-      const query = (inputEl ? inputEl.value : '').trim();
+      const banner = el('requestsPausedBanner');
+      if (banner) banner.classList.toggle('hidden', !paused);
 
-      if (!query) {
-        showToast('Please enter a song title to search.', 'info');
-        return;
-      }
+      // While paused the form is hidden for everyone, admin switches it back on below.
+      card.classList.toggle('hidden', paused);
+      promptEl.classList.toggle('hidden', Boolean(state.user));
+      inputsEl.classList.toggle('hidden', !state.user);
 
-      if (!CONFIG.YOUTUBE_API_KEY) {
-        showToast('YouTube search key is missing.', 'error');
-        return;
-      }
+      const formEl = el('requestForm');
+      const thanksEl = el('requestThanks');
+      if (formEl) formEl.classList.toggle('hidden', Boolean(state.requestSent));
+      if (thanksEl) thanksEl.classList.toggle('hidden', !state.requestSent);
 
-      try {
-        if (btnEl) {
-          btnEl.disabled = true;
-          btnEl.textContent = 'Searching...';
-        }
-        if (resultsEl) {
-          resultsEl.classList.remove('hidden');
-          resultsEl.innerHTML = `<p class="text-xs text-zinc-400 py-2">Searching YouTube...</p>`;
-        }
-
-        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=25&q=${encodeURIComponent(
-          query
-        )}&key=${encodeURIComponent(CONFIG.YOUTUBE_API_KEY)}`;
-
-        const res = await fetch(url);
-        const data = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data.error?.message || 'YouTube search failed.');
-        }
-
-        // Keep only YouTube Music audio tracks (auto-generated "Artist - Topic" channels),
-        // dropping music videos and fan-made uploads.
-        const allItems = data.items || [];
-        const isTopic = (it) => /\s-\sTopic$/i.test((it.snippet?.channelTitle || '').trim());
-        const unwanted = /\b(official\s*(music\s*)?video|m\/?v|music video|fan\s*-?\s*made|fanmade|fancam|cover|reaction|live|performance|remix|sped up|slowed|nightcore|karaoke|lyric video|edit)\b/i;
-        let items = allItems.filter(isTopic);
-        if (items.length === 0) {
-          items = allItems.filter((it) => !unwanted.test(decodeHtmlEntities(it.snippet?.title || '')));
-        }
-        items = items.slice(0, 6);
-        if (!resultsEl) return;
-
-        if (items.length === 0) {
-          resultsEl.innerHTML = `<p class="text-xs text-zinc-400 py-2">No matching videos found. Try another keyword.</p>`;
-          return;
-        }
-
-        resultsEl.innerHTML = items
-          .map((item) => {
-            const vidId = item.id?.videoId || '';
-            const title = decodeHtmlEntities(item.snippet?.title || 'Untitled');
-            const channel = decodeHtmlEntities(item.snippet?.channelTitle || '');
-            const thumb =
-              item.snippet?.thumbnails?.medium?.url ||
-              item.snippet?.thumbnails?.default?.url ||
-              '';
-
-            return `
+      const adminBar = el('requestsAdminBar');
+      if (adminBar) {
+        if (isAdmin) {
+          adminBar.classList.remove('hidden');
+          adminBar.innerHTML = `
+            <div class="flex items-center justify-between gap-3 bg-surface border border-edge rounded-xl px-4 py-2.5">
+              <p class="text-xs text-zinc-400">${paused ? 'Requests are paused.' : 'Requests are open.'}</p>
               <button
                 type="button"
-                onclick="selectYouTubeVideo('${escapeAttr(vidId)}', '${escapeAttr(title)}', '${escapeAttr(channel)}', '${escapeAttr(thumb)}')"
-                class="w-full text-left flex items-center gap-3 p-2.5 rounded-lg bg-inset hover:bg-zinc-800 border border-edge transition-colors"
+                onclick="setRequestsPaused(${paused ? 'false' : 'true'})"
+                class="px-3 py-1.5 rounded-lg bg-inset hover:bg-zinc-800 border border-edge text-xs text-zinc-300 transition-colors min-h-[34px]"
               >
-                <img
-                  src="${escapeAttr(thumb)}"
-                  alt="${escapeAttr(title)} thumbnail"
-                  class="w-20 h-12 object-cover rounded border border-edge shrink-0 bg-zinc-900"
-                />
-                <div class="min-w-0 flex-1">
-                  <p class="text-xs sm:text-sm font-medium text-zinc-100 line-clamp-1">${escapeHtml(title)}</p>
-                  <p class="text-[11px] text-zinc-400 truncate mt-0.5">${escapeHtml(channel)}</p>
-                </div>
+                ${paused ? 'Turn requests back on' : 'Pause requests'}
               </button>
-            `;
-          })
-          .join('');
-      } catch (err) {
-        console.error('YouTube search error:', err);
-        if (resultsEl) {
-          resultsEl.innerHTML = `<p class="text-xs text-rose-400 py-2">${escapeHtml(err.message || 'Search failed.')}</p>`;
-        }
-      } finally {
-        if (btnEl) {
-          btnEl.disabled = false;
-          btnEl.textContent = 'Search';
+            </div>`;
+        } else {
+          adminBar.classList.add('hidden');
+          adminBar.innerHTML = '';
         }
       }
-    }
 
-    function selectYouTubeVideo(videoId, title, channelTitle, thumbnailUrl) {
-      state.selectedVideo = {
-        youtube_video_id: videoId,
-        title: title,
-        channel_title: channelTitle,
-        thumbnail_url: thumbnailUrl
-      };
-
-      const box = document.getElementById('selectedVideoBox');
-      const resultsEl = document.getElementById('ytResultsContainer');
-      const thumbEl = document.getElementById('selectedVideoThumb');
-      const titleEl = document.getElementById('selectedVideoTitle');
-      const chanEl = document.getElementById('selectedVideoChannel');
-
-      if (thumbEl) thumbEl.src = thumbnailUrl;
-      if (titleEl) titleEl.textContent = title;
-      if (chanEl) chanEl.textContent = channelTitle;
-      if (resultsEl) resultsEl.classList.add('hidden');
-      if (box) box.classList.remove('hidden');
-    }
-
-    function clearSelectedVideo() {
-      state.selectedVideo = null;
-      const box = document.getElementById('selectedVideoBox');
-      if (box) box.classList.add('hidden');
+      const adminSection = el('adminRequestsSection');
+      if (adminSection) adminSection.classList.toggle('hidden', !isAdmin);
+      renderRequestsList();
     }
 
     async function submitSongRequest() {
       if (!state.user) {
-        showToast('Sign in with Google to request a song.', 'error');
+        showToast('Sign in with Google to send a request.', 'error');
         return;
       }
-      if (!state.selectedVideo) {
-        showToast('Select a video from YouTube search first.', 'info');
+      if (state.requestsPaused) {
+        updateRequestFormVisibility();
         return;
       }
 
-      const existing = state.requests.find(
-        (r) => r.youtube_video_id === state.selectedVideo.youtube_video_id
-      );
-      if (existing) {
-        clearSelectedVideo();
-        if (!state.userVotedRequestIds.has(existing.id)) {
-          await toggleRequestVote(existing.id);
-          showToast('That song is already requested — added your upvote!', 'info');
-        } else {
-          showToast('You already requested or upvoted this song.', 'info');
-        }
+      const getVal = (id) => ((document.getElementById(id) || {}).value || '').replace(/\s+/g, ' ').trim();
+      const title = getVal('reqTitleInput');
+      const artist = getVal('reqArtistInput');
+      let link = getVal('reqLinkInput');
+      const note = getVal('reqNoteInput').slice(0, 140);
+
+      if (!title || !artist) {
+        showToast('Please add the song title and artist name.', 'info');
         return;
       }
+      if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
+      link = safeHttpUrl(link);
 
       if (!state.user.isAdmin) {
-        const todayList = getMyRequestsToday();
-        if (todayList.length >= REQUEST_LIMITS.perDay) {
-          showToast("That's your " + REQUEST_LIMITS.perDay + ' requests for today. Another opens in ' + formatDuration(secondsUntilSlotFrees(todayList)) + '.', 'info');
+        if (getMyRequestsToday().length >= REQUEST_LIMITS.perDay) {
+          showToast("That's plenty for today, you can send more tomorrow.", 'info');
           return;
         }
-        if (getMyOpenRequests().length >= REQUEST_LIMITS.maxOpen) {
-          showToast('You already have ' + REQUEST_LIMITS.maxOpen + ' songs waiting. Once one is made, you can add another.', 'info');
-          return;
-        }
-        const wait = getCooldownLeftSeconds();
-        if (wait > 0) {
-          showToast('Hang on a moment, you can send another in ' + formatDuration(wait) + '.', 'info');
+        if (getCooldownLeftSeconds() > 0) {
+          showToast('Give it a minute before sending another.', 'info');
           return;
         }
       }
 
       const btn = document.getElementById('submitRequestBtn');
       const payload = {
-        youtube_video_id: state.selectedVideo.youtube_video_id,
-        title: state.selectedVideo.title,
-        channel_title: state.selectedVideo.channel_title,
-        thumbnail_url: state.selectedVideo.thumbnail_url,
+        // keeps the same columns as before; the id is just a unique placeholder (no YouTube search anymore)
+        youtube_video_id: 'req-' + Math.random().toString(36).slice(2, 9).padEnd(7, '0'),
+        title: title,
+        channel_title: artist,
+        thumbnail_url: REQ_META_PREFIX + JSON.stringify({ v: 1, link: link, note: note }),
         status: 'Noted',
         requested_by_id: state.user.id,
         requested_by_name: state.user.name
@@ -2526,7 +2482,7 @@
       try {
         if (btn) {
           btn.disabled = true;
-          btn.textContent = 'Submitting...';
+          btn.textContent = 'Sending...';
         }
 
         if (isSupabaseConfigured && supabaseClient) {
@@ -2535,258 +2491,195 @@
             .insert(payload)
             .select()
             .single();
-
           if (error) throw error;
-
-          await supabaseClient.from('request_votes').insert({
-            request_id: inserted.id,
-            user_id: state.user.id
-          });
-
-          state.requests.unshift({ ...inserted, votes_count: 1 });
-          state.userVotedRequestIds.add(inserted.id);
+          state.requests.unshift(inserted);
         } else {
-          const localReq = {
+          state.requests.unshift({
             ...payload,
             id: 'req-' + Date.now(),
-            votes_count: 1,
             created_at: new Date().toISOString()
-          };
-          state.requests.unshift(localReq);
-          state.userVotedRequestIds.add(localReq.id);
+          });
         }
 
         try {
           localStorage.setItem(LAST_REQUEST_KEY + ':' + state.user.id, String(Date.now()));
         } catch (_e) {}
         saveToLocalFallback();
-        clearSelectedVideo();
-        const searchInput = document.getElementById('ytSearchInput');
-        if (searchInput) searchInput.value = '';
-        updateNavBadges();
-        renderRequestsList();
-        renderProfileMeters();
-        showToast('Song request submitted!', 'success');
+
+        ['reqTitleInput', 'reqArtistInput', 'reqLinkInput', 'reqNoteInput'].forEach((id) => {
+          const input = document.getElementById(id);
+          if (input) input.value = '';
+        });
+
+        state.requestSent = true;
+        updateRequestFormVisibility();
+        renderMyRequests();
+        clearTimeout(requestThanksTimer);
+        requestThanksTimer = setTimeout(() => {
+          state.requestSent = false;
+          updateRequestFormVisibility();
+        }, 4000);
       } catch (err) {
         console.error('Submit request error:', err);
-        showToast(err.message || 'Could not submit request.', 'error');
+        showToast(err.message || 'Could not send your request.', 'error');
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'Submit Request';
+          btn.textContent = 'Send';
         }
       }
     }
 
-    async function toggleRequestVote(requestId) {
-      const reqItem = state.requests.find((r) => r.id === requestId);
-      if (!reqItem) return;
+    // Writes the new status. 'Paused' falls back to a hidden flag if the table refuses a new status value.
+    async function persistRequestStatus(req, label) {
+      const meta = parseRequestMeta(req);
+      const canUseMeta = !req.thumbnail_url || String(req.thumbnail_url).startsWith(REQ_META_PREFIX);
 
-      const hasVoted = state.userVotedRequestIds.has(requestId);
-
-      // Optimistic update so the tap feels instant
-      const applyLocal = (voted) => {
-        if (voted) {
-          state.userVotedRequestIds.add(requestId);
-          reqItem.votes_count = (reqItem.votes_count || 0) + 1;
-        } else {
-          state.userVotedRequestIds.delete(requestId);
-          reqItem.votes_count = Math.max(0, (reqItem.votes_count || 1) - 1);
+      if (label === 'Paused') {
+        let res = await supabaseClient.from('song_requests').update({ status: 'Paused' }).eq('id', req.id);
+        if (!res.error) {
+          req.status = 'Paused';
+          return;
         }
-        saveToLocalFallback();
-        renderRequestsList();
-      };
-      applyLocal(!hasVoted);
-
-      if (isSupabaseConfigured && supabaseClient) {
-        try {
-          // Signed-in user, existing guest, or a brand-new silent guest session
-          const voterId = await ensureVoterId();
-          if (!voterId) throw new Error('No voter session');
-
-          if (hasVoted) {
-            const { error } = await supabaseClient
-              .from('request_votes')
-              .delete()
-              .eq('request_id', requestId)
-              .eq('user_id', voterId);
-            if (error) throw error;
-          } else {
-            const { error } = await supabaseClient.from('request_votes').insert({
-              request_id: requestId,
-              user_id: voterId
-            });
-            // 23505 = this voter already voted, the optimistic state is already correct
-            if (error && error.code !== '23505') throw error;
-          }
-        } catch (err) {
-          console.error('Vote sync error:', err);
-          applyLocal(hasVoted); // undo
-          showToast('Could not save your vote. Please try again.', 'error');
-        }
-      }
-    }
-
-    async function updateRequestStatus(requestId, newStatus) {
-      if (!state.user || !state.user.isAdmin) return;
-      const reqItem = state.requests.find((r) => r.id === requestId);
-      if (!reqItem) return;
-
-      reqItem.status = newStatus;
-      saveToLocalFallback();
-      renderRequestsList();
-
-      if (isSupabaseConfigured && supabaseClient) {
-        try {
-          const { error } = await supabaseClient
-            .from('song_requests')
-            .update({ status: newStatus })
-            .eq('id', requestId);
-          if (error) throw error;
-          showToast(`Status updated to ${newStatus}.`, 'success');
-        } catch (err) {
-          console.error('Status update error:', err);
-          showToast('Could not update status.', 'error');
-        }
-      }
-    }
-
-    function setRequestFilter(status) {
-      state.requestFilter = status;
-      document.querySelectorAll('.req-filter-btn').forEach((btn) => {
-        const isSelected = btn.getAttribute('data-filter') === status;
-        btn.className = isSelected
-          ? 'req-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-100 text-zinc-950'
-          : 'req-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-surface border border-edge text-zinc-400 hover:text-zinc-200';
-      });
-      renderRequestsList();
-    }
-
-    function setRequestSort(sortBy) {
-      state.requestSort = sortBy;
-      renderRequestsList();
-    }
-
-    function renderRequestsList() {
-      const container = document.getElementById('requestsListContainer');
-      if (!container) return;
-      updateRequestQuotaNote();
-
-      let filtered = [...state.requests];
-      if (state.requestFilter !== 'ALL') {
-        filtered = filtered.filter((r) => r.status === state.requestFilter);
-      }
-
-      if (state.requestSort === 'votes') {
-        filtered.sort((a, b) => (b.votes_count || 0) - (a.votes_count || 0));
-      } else {
-        filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-      }
-
-      // Finished requests always sink to the bottom of the list (order within each group is kept)
-      filtered.sort((a, b) => (a.status === 'Done' ? 1 : 0) - (b.status === 'Done' ? 1 : 0));
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="bg-surface border border-edge rounded-xl p-8 text-center space-y-1">
-            <p class="text-sm font-medium text-zinc-300">No song requests found</p>
-            <p class="text-xs text-zinc-500">Be the first to search YouTube and submit a request above.</p>
-          </div>
-        `;
+        if (!canUseMeta) throw res.error;
+        const thumb = REQ_META_PREFIX + JSON.stringify({ ...meta, paused: true });
+        res = await supabaseClient
+          .from('song_requests')
+          .update({ status: 'Noted', thumbnail_url: thumb })
+          .eq('id', req.id);
+        if (res.error) throw res.error;
+        req.status = 'Noted';
+        req.thumbnail_url = thumb;
         return;
       }
 
-      const isAdmin = Boolean(state.user && state.user.isAdmin);
+      const payload = { status: label === 'Done' ? 'Done' : 'Noted' };
+      if (meta.paused && canUseMeta) {
+        payload.thumbnail_url = REQ_META_PREFIX + JSON.stringify({ ...meta, paused: false });
+      }
+      const { error } = await supabaseClient.from('song_requests').update(payload).eq('id', req.id);
+      if (error) throw error;
+      req.status = payload.status;
+      if (payload.thumbnail_url) req.thumbnail_url = payload.thumbnail_url;
+    }
 
-      container.innerHTML = filtered
+    async function updateRequestStatus(requestId, label) {
+      if (!state.user || !state.user.isAdmin) return;
+      const req = state.requests.find((r) => String(r.id) === String(requestId));
+      if (!req) return;
+      const before = { status: req.status, thumbnail_url: req.thumbnail_url };
+
+      try {
+        if (isSupabaseConfigured && supabaseClient && !String(req.id).startsWith('req-')) {
+          await persistRequestStatus(req, label);
+        } else {
+          req.status = label === 'Done' ? 'Done' : label === 'Paused' ? 'Paused' : 'Noted';
+        }
+        saveToLocalFallback();
+      } catch (err) {
+        console.error('Status update error:', err);
+        req.status = before.status;
+        req.thumbnail_url = before.thumbnail_url;
+        showToast('Could not save that status.', 'error');
+      }
+      renderRequestsList();
+    }
+
+    // Admin only: a plain, quiet list. Newest first. No counts, no colors.
+    function renderRequestsList() {
+      const container = document.getElementById('requestsListContainer');
+      if (!container) return;
+      if (!state.user || !state.user.isAdmin) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const list = [...state.requests].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      if (list.length === 0) {
+        container.innerHTML = '<p class="px-4 py-5 text-xs text-zinc-500">Nothing here yet.</p>';
+        return;
+      }
+
+      const statuses = ['Pending', 'Paused', 'Done'];
+      container.innerHTML = list
         .map((req) => {
-          const hasVoted = state.userVotedRequestIds.has(req.id);
-          let statusBadgeClass = 'bg-zinc-800 text-zinc-300 border-zinc-700';
-          if (req.status === 'In Progress') {
-            statusBadgeClass = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-          } else if (req.status === 'Done') {
-            statusBadgeClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
-          }
-
-          const adminControlsHtml = isAdmin
-            ? `
-              <div class="flex items-center gap-2">
-                <select
-                  aria-label="Change status for ${escapeAttr(req.title)}"
-                  onchange="updateRequestStatus('${req.id}', this.value)"
-                  class="bg-inset border border-edge rounded-lg px-2 py-1 text-xs text-zinc-200 focus:outline-none"
-                >
-                  <option value="Noted" ${req.status === 'Noted' ? 'selected' : ''}>Noted</option>
-                  <option value="In Progress" ${req.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
-                  <option value="Done" ${req.status === 'Done' ? 'selected' : ''}>Done</option>
-                </select>
-                <button
-                  type="button"
-                  onclick="promptDeleteRequest('${req.id}')"
-                  class="px-2.5 py-1 rounded-lg bg-inset hover:bg-rose-950/60 border border-edge hover:border-rose-500/40 text-xs text-rose-400 transition-colors"
-                >
-                  Delete
-                </button>
-              </div>
-            `
-            : '';
+          const status = getRequestStatus(req);
+          const link = getRequestLink(req);
+          const note = getRequestNote(req);
+          const details = [
+            req.requested_by_name ? 'from ' + escapeHtml(req.requested_by_name) : '',
+            link
+              ? `<a href="${escapeAttr(link)}" target="_blank" rel="noopener noreferrer" class="underline decoration-zinc-700 hover:text-zinc-300">link</a>`
+              : '',
+            note ? escapeHtml(note) : ''
+          ]
+            .filter(Boolean)
+            .join(' &middot; ');
 
           return `
-            <article class="bg-surface border border-edge rounded-xl p-3.5 sm:p-4 space-y-3">
-              <div class="flex items-start gap-3">
-                <a
-                  href="https://www.youtube.com/watch?v=${encodeURIComponent(req.youtube_video_id)}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="shrink-0"
-                >
-                  <img
-                    src="${escapeAttr(req.thumbnail_url)}"
-                    alt="${escapeAttr(req.title)} thumbnail"
-                    class="w-24 sm:w-28 aspect-video object-cover rounded-lg border border-edge bg-zinc-900"
-                  />
-                </a>
-
-                <div class="min-w-0 flex-1">
-                  <a
-                    href="https://www.youtube.com/watch?v=${encodeURIComponent(req.youtube_video_id)}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-sm font-medium text-zinc-100 hover:text-white line-clamp-2 leading-snug"
+            <div class="px-4 py-3 border-b border-edge last:border-b-0 space-y-1.5">
+              <div class="flex items-baseline justify-between gap-3">
+                <p class="text-sm text-zinc-200 min-w-0 truncate">${escapeHtml(req.title)} <span class="text-zinc-600">-</span> <span class="text-zinc-400">${escapeHtml(req.channel_title)}</span></p>
+                <span class="text-[11px] text-zinc-500 shrink-0">${escapeHtml(formatShortDate(req.created_at))}</span>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <p class="text-[11px] text-zinc-500 min-w-0 truncate">${details}</p>
+                <div class="flex items-center gap-3 shrink-0">
+                  <select
+                    aria-label="Status for ${escapeAttr(req.title)}"
+                    onchange="updateRequestStatus('${escapeAttr(req.id)}', this.value)"
+                    class="bg-transparent border border-edge rounded-md px-1.5 py-1 text-[11px] text-zinc-400 focus:outline-none focus:border-zinc-500"
                   >
-                    ${escapeHtml(req.title)}
-                  </a>
-                  <p class="text-xs text-zinc-400 truncate mt-0.5">${escapeHtml(req.channel_title)}</p>
+                    ${statuses.map((st) => `<option value="${st}" ${st === status ? 'selected' : ''}>${st}</option>`).join('')}
+                  </select>
+                  <button
+                    type="button"
+                    onclick="promptDeleteRequest('${escapeAttr(req.id)}')"
+                    class="text-[11px] text-zinc-500 hover:text-zinc-300 transition-colors"
+                  >
+                    Delete
+                  </button>
                 </div>
-
-                <button
-                  type="button"
-                  onclick="toggleRequestVote('${req.id}')"
-                  aria-pressed="${hasVoted ? 'true' : 'false'}"
-                  class="shrink-0 flex flex-col items-center justify-center px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors min-w-[54px] min-h-[48px] ${
-                    hasVoted
-                      ? 'bg-zinc-100 border-zinc-100 text-zinc-950'
-                      : 'bg-inset hover:bg-zinc-800 border-edge text-zinc-200'
-                  }"
-                >
-                  <span>&uarr;</span>
-                  <span>${req.votes_count || 0}</span>
-                </button>
               </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-edge/70">
-                <div class="flex flex-wrap items-center gap-2 text-xs">
-                  <span class="px-2 py-0.5 rounded-md border font-medium ${statusBadgeClass}">
-                    ${escapeHtml(req.status)}
-                  </span>
-                  <span class="text-zinc-500">by ${escapeHtml(req.requested_by_name)}</span>
-                </div>
-                ${adminControlsHtml}
-              </div>
-            </article>
-          `;
+            </div>`;
         })
         .join('');
+    }
+
+    // Profile modal: the signed-in person's own requests only.
+    function renderMyRequests() {
+      const el = document.getElementById('profileMyRequests');
+      if (!el) return;
+      if (!state.user) {
+        el.innerHTML = '';
+        return;
+      }
+      const mine = state.requests
+        .filter((r) => r.requested_by_id === state.user.id)
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+      const rows = mine
+        .map(
+          (r) => `
+            <div class="px-3 py-2.5 border-b border-edge last:border-b-0">
+              <div class="flex items-baseline justify-between gap-3">
+                <p class="text-xs text-zinc-200 min-w-0 truncate">${escapeHtml(r.title)} <span class="text-zinc-600">-</span> <span class="text-zinc-400">${escapeHtml(r.channel_title)}</span></p>
+                <span class="text-[11px] text-zinc-400 shrink-0">${escapeHtml(getRequestStatus(r))}</span>
+              </div>
+              <p class="text-[11px] text-zinc-500 mt-0.5">${escapeHtml(formatShortDate(r.created_at))}</p>
+            </div>`
+        )
+        .join('');
+
+      el.innerHTML = `
+        <div class="space-y-2">
+          <p class="text-xs font-semibold text-zinc-100">My Requests</p>
+          ${
+            mine.length
+              ? `<div class="bg-inset border border-edge rounded-xl max-h-52 overflow-y-auto">${rows}</div>`
+              : '<p class="text-xs text-zinc-500">Nothing sent yet.</p>'
+          }
+        </div>`;
     }
 
     // ---------------------------------------------------------------------
@@ -3102,7 +2995,10 @@
       const q = (state.projectSearch || '').trim().toLowerCase();
       const visibleProjects = q
         ? state.projects.filter((p) =>
-            [p.song_title, p.artist_name, p.created_by_name].join(' ').toLowerCase().includes(q)
+            [p.song_title, p.artist_name, p.created_by_name, parseProjectStatus(p.synced_lyrics).statuses.join(' '), parseProjectStatus(p.synced_lyrics).remark]
+              .join(' ')
+              .toLowerCase()
+              .includes(q)
           )
         : state.projects;
 
@@ -3129,13 +3025,66 @@
           const lineCount = parsed.lines.length;
           const memberCount = parsed.members.length;
           const canDelete = canManageProject(proj);
+          const isAdminViewer = Boolean(state.user && state.user.isAdmin);
+          const pst = parseProjectStatus(proj.synced_lyrics);
+          const editingStatus = isAdminViewer && state.projStatusEditingId === String(proj.id);
+
+          const statusBadges = pst.statuses
+            .map(
+              (st) =>
+                `<span class="px-2 py-0.5 rounded-md border text-[11px] font-medium ${PROJECT_STATUS_STYLES[st]}">${escapeHtml(st)}</span>`
+            )
+            .join('');
+          const statusDisplayHtml =
+            (statusBadges || pst.remark) && !editingStatus
+              ? `<div class="pt-1 space-y-1">
+                  ${statusBadges ? `<div class="flex flex-wrap items-center gap-1.5">${statusBadges}</div>` : ''}
+                  ${pst.remark ? `<p class="text-xs text-zinc-400">${escapeHtml(pst.remark)}</p>` : ''}
+                </div>`
+              : '';
+
+          const statusEditorHtml = editingStatus
+            ? `<div id="projStatusEditor-${escapeAttr(proj.id)}" class="pt-2 space-y-2.5">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                  ${PROJECT_STATUS_OPTIONS.map(
+                    (o) => `<label class="inline-flex items-center gap-1.5 text-xs text-zinc-300">
+                      <input type="checkbox" value="${escapeAttr(o)}" ${pst.statuses.includes(o) ? 'checked' : ''} style="accent-color:#19e3e0" />
+                      ${escapeHtml(o)}
+                    </label>`
+                  ).join('')}
+                </div>
+                <input
+                  type="text"
+                  id="projRemarkInput-${escapeAttr(proj.id)}"
+                  maxlength="140"
+                  value="${escapeAttr(pst.remark)}"
+                  placeholder="Remark, one line (e.g. Adlibs need fix, will reupload later)"
+                  class="w-full bg-inset border border-edge rounded-lg px-3 py-2 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
+                />
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="saveProjectStatus('${escapeAttr(proj.id)}')" class="px-3.5 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold min-h-[38px]">Save</button>
+                  <button type="button" onclick="closeProjectStatusEditor()" class="px-3.5 py-2 rounded-lg bg-inset hover:bg-zinc-800 border border-edge text-xs text-zinc-300 min-h-[38px]">Cancel</button>
+                </div>
+              </div>`
+            : '';
+
+          const statusBtnHtml =
+            isAdminViewer && !editingStatus
+              ? `<button
+                  type="button"
+                  onclick="openProjectStatusEditor('${escapeAttr(proj.id)}')"
+                  class="w-full sm:w-auto px-3.5 py-2.5 rounded-lg bg-inset hover:bg-zinc-800 border border-edge text-xs font-medium text-zinc-300 transition-colors min-h-[42px]"
+                >
+                  Status
+                </button>`
+              : '';
 
           const pendingSugCount = (state.suggestions || []).filter(
             (s) => s.project_id === proj.id && s.status === 'pending'
           ).length;
 
           const pendingBadgeHtml =
-            pendingSugCount > 0
+            pendingSugCount > 0 && state.user && (state.user.isAdmin || proj.created_by_id === state.user.id)
               ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">${pendingSugCount} suggestion${pendingSugCount === 1 ? '' : 's'}</span>`
               : '';
 
@@ -3153,7 +3102,7 @@
 
           return `
             <article class="bg-surface border border-edge hover:border-edgeHover rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 transition-colors">
-              <div class="space-y-1 min-w-0">
+              <div class="space-y-1 min-w-0 sm:flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <h2 class="text-base font-semibold text-zinc-100 truncate">${escapeHtml(proj.song_title)}</h2>
                   ${pendingBadgeHtml}
@@ -3164,6 +3113,8 @@
                   <span>${memberCount} member${memberCount === 1 ? '' : 's'}</span>
                   <span>${proj.youtube_video_id ? 'YT Music attached' : 'No audio link'}</span>
                 </div>
+                ${statusDisplayHtml}
+                ${statusEditorHtml}
               </div>
 
               <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
@@ -3174,6 +3125,7 @@
                 >
                   Open &amp; Sync
                 </button>
+                ${statusBtnHtml}
                 ${deleteBtnHtml}
               </div>
             </article>
@@ -3183,10 +3135,112 @@
     }
 
     // ---------------------------------------------------------------------
+    // 6B. PROJECT STATUS LABELS (public to read, admin only to change)
+    //   Stored as one hidden line at the end of the existing projects.synced_lyrics:
+    //   [anwyl-status:{"v":1,"s":["Paused","Needs Fix"],"r":"short remark"}]
+    //   No new tables or columns.
+    // ---------------------------------------------------------------------
+    const PROJECT_STATUS_PREFIX = '[anwyl-status:';
+    const PROJECT_STATUS_OPTIONS = ['Paused', 'Needs Fix', 'Seems Accurate', 'Updated'];
+    const PROJECT_STATUS_STYLES = {
+      'Paused': 'bg-zinc-800 text-zinc-300 border-zinc-700',
+      'Needs Fix': 'bg-amber-500/10 text-amber-300 border-amber-500/25',
+      'Seems Accurate': 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25',
+      'Updated': 'bg-sky-500/10 text-sky-300 border-sky-500/25'
+    };
+
+    function isProjectStatusLine(line) {
+      const t = String(line || '').trim();
+      return t.startsWith(PROJECT_STATUS_PREFIX) && t.endsWith(']');
+    }
+
+    function stripProjectStatus(raw) {
+      return String(raw || '')
+        .split(/\r?\n/)
+        .filter((l) => !isProjectStatusLine(l))
+        .join('\n');
+    }
+
+    function parseProjectStatus(raw) {
+      const line = String(raw || '').split(/\r?\n/).find(isProjectStatusLine);
+      if (!line) return { statuses: [], remark: '' };
+      try {
+        const obj = JSON.parse(line.trim().slice(PROJECT_STATUS_PREFIX.length, -1));
+        const list = Array.isArray(obj.s) ? obj.s : [];
+        return {
+          statuses: PROJECT_STATUS_OPTIONS.filter((o) => list.includes(o)),
+          remark: String(obj.r || '').slice(0, 140)
+        };
+      } catch (_e) {
+        return { statuses: [], remark: '' };
+      }
+    }
+
+    function buildProjectStatusLine(statuses, remark) {
+      const s = PROJECT_STATUS_OPTIONS.filter((o) => statuses.includes(o));
+      const r = String(remark || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+      if (!s.length && !r) return '';
+      return PROJECT_STATUS_PREFIX + JSON.stringify({ v: 1, s: s, r: r }) + ']';
+    }
+
+    // Keeps the existing status line when lyrics/assignments are saved or a suggestion is accepted.
+    function withProjectStatus(oldRaw, newRaw) {
+      const line = String(oldRaw || '').split(/\r?\n/).find(isProjectStatusLine);
+      const base = stripProjectStatus(newRaw);
+      if (!line) return base;
+      return base ? base.replace(/\s+$/, '') + '\n' + line.trim() : line.trim();
+    }
+
+    function openProjectStatusEditor(projectId) {
+      if (!state.user || !state.user.isAdmin) return;
+      state.projStatusEditingId = String(projectId);
+      renderProjectsList();
+    }
+
+    function closeProjectStatusEditor() {
+      state.projStatusEditingId = null;
+      renderProjectsList();
+    }
+
+    async function saveProjectStatus(projectId) {
+      if (!state.user || !state.user.isAdmin) return;
+      const proj = state.projects.find((p) => String(p.id) === String(projectId));
+      if (!proj) return;
+
+      const box = document.getElementById('projStatusEditor-' + projectId);
+      const picked = box
+        ? [...box.querySelectorAll('input[type="checkbox"]:checked')].map((c) => c.value)
+        : [];
+      const remarkEl = document.getElementById('projRemarkInput-' + projectId);
+      const line = buildProjectStatusLine(picked, remarkEl ? remarkEl.value : '');
+
+      const base = stripProjectStatus(proj.synced_lyrics).replace(/\s+$/, '');
+      const next = line ? (base ? base + '\n' + line : line) : base;
+
+      try {
+        if (isSupabaseConfigured && supabaseClient && !String(proj.id).startsWith('sample-')) {
+          const { error } = await supabaseClient
+            .from('projects')
+            .update({ synced_lyrics: next })
+            .eq('id', proj.id);
+          if (error) throw error;
+        }
+        proj.synced_lyrics = next;
+        state.projStatusEditingId = null;
+        saveToLocalFallback();
+        renderProjectsList();
+        showToast('Status saved.', 'success');
+      } catch (err) {
+        console.error('Project status error:', err);
+        showToast('Could not save the status.', 'error');
+      }
+    }
+
+    // ---------------------------------------------------------------------
     // 7. CONFIRM DELETE MODAL ("Are you sure?")
     // ---------------------------------------------------------------------
     function promptDeleteRequest(requestId) {
-      const req = state.requests.find((r) => r.id === requestId);
+      const req = state.requests.find((r) => String(r.id) === String(requestId));
       if (!req) return;
       state.pendingDeleteTarget = { type: 'request', id: requestId };
       const msgEl = document.getElementById('confirmDeleteMessage');
@@ -3229,8 +3283,7 @@
 
       if (target.type === 'request') {
         if (!state.user || !state.user.isAdmin) return;
-        state.requests = state.requests.filter((r) => r.id !== target.id);
-        state.userVotedRequestIds.delete(target.id);
+        state.requests = state.requests.filter((r) => String(r.id) !== String(target.id));
         saveToLocalFallback();
         updateNavBadges();
         renderRequestsList();
@@ -3944,7 +3997,7 @@
         state.activeProjectMembers
       );
 
-      if (proposedSerialized.trim() === (proj.synced_lyrics || '').trim()) {
+      if (proposedSerialized.trim() === stripProjectStatus(proj.synced_lyrics || '').trim()) {
         showToast('Tap words or lyric lines to assign members before submitting.', 'info');
         return;
       }
@@ -4002,14 +4055,14 @@
         state.selectedWordKeys.clear();
         state.selectedLineIndices.clear();
         renderAuthHeader();
-        showToast(`Suggestion sent to ${proj.created_by_name}!`, 'success');
+        showToast('Thanks, sent!', 'success');
         switchTab('projects');
       } catch (err) {
         console.error('Submit suggestion error:', err);
         state.suggestions.unshift(newSuggestion);
         saveToLocalFallback();
         renderAuthHeader();
-        showToast(`Suggestion sent to ${proj.created_by_name}!`, 'success');
+        showToast('Thanks, sent!', 'success');
         switchTab('projects');
       } finally {
         state.isSubmittingSuggestion = false;
@@ -4624,9 +4677,9 @@
     }
 
     async function persistProjectDistributionSilently(proj) {
-      const serialized = serializeProjectDistribution(
-        state.activeProjectLines,
-        state.activeProjectMembers
+      const serialized = withProjectStatus(
+        proj.synced_lyrics,
+        serializeProjectDistribution(state.activeProjectLines, state.activeProjectMembers)
       );
       proj.synced_lyrics = serialized;
 
@@ -5597,12 +5650,13 @@
         sug.suggester_notified = false;
 
         if (decision === 'accepted') {
-          proj.synced_lyrics = sug.proposed_synced_lyrics;
+          const acceptedLyrics = withProjectStatus(proj.synced_lyrics, sug.proposed_synced_lyrics);
+          proj.synced_lyrics = acceptedLyrics;
 
           if (isSupabaseConfigured && supabaseClient) {
             const { error: projErr } = await supabaseClient
               .from('projects')
-              .update({ synced_lyrics: sug.proposed_synced_lyrics })
+              .update({ synced_lyrics: acceptedLyrics })
               .eq('id', proj.id);
             if (projErr) throw projErr;
           }
@@ -5704,9 +5758,9 @@
       const proj = state.projects.find((p) => p.id === state.activeProjectId);
       if (!proj || !canManageProject(proj)) return;
 
-      const serialized = serializeProjectDistribution(
-        state.activeProjectLines,
-        state.activeProjectMembers
+      const serialized = withProjectStatus(
+        proj.synced_lyrics,
+        serializeProjectDistribution(state.activeProjectLines, state.activeProjectMembers)
       );
 
       try {
@@ -6017,6 +6071,8 @@
           } catch (_e) {
             meta = null;
           }
+        } else if (isProjectStatusLine(trimmed)) {
+          // hidden status line, not lyrics
         } else {
           lrcOnlyLines.push(line);
         }
@@ -6401,6 +6457,8 @@
     //   Only rows created by an admin account are shown in the collection.
     // ---------------------------------------------------------------------
     const VIDEO_META_PREFIX = '[anwyl-video:';
+    const SETTINGS_META_PREFIX = '[anwyl-setting:';
+    const REQUESTS_PAUSED_LS_KEY = 'anwyl2_requests_paused_v1';
     const COLLECTION_LS_KEY = 'anwyl2_collection_v1';
     const VIDEO_LABELS = [
       { key: 'Seems Accurate', bg: '#4ade80', fg: '#052e16' },
@@ -6484,8 +6542,47 @@
     }
 
     // Separates normal projects from collection videos (both live in `projects`)
+    function isSettingsRow(row) {
+      return Boolean(
+        row &&
+          typeof row.synced_lyrics === 'string' &&
+          row.synced_lyrics.trim().startsWith(SETTINGS_META_PREFIX) &&
+          isAdminCreatedRow(row)
+      );
+    }
+
+    // The hidden settings row (admin created) holds the "requests paused" switch.
+    function applySettingsRows(rows) {
+      const row = rows[0]; // newest first
+      state.settingsRowId = row ? row.id : null;
+      let paused = false;
+      if (row) {
+        try {
+          const line = row.synced_lyrics.trim().split(/\r?\n/)[0];
+          const obj = JSON.parse(line.slice(SETTINGS_META_PREFIX.length, -1));
+          paused = Boolean(obj && obj.requestsPaused);
+        } catch (_e) {
+          paused = false;
+        }
+      }
+      state.requestsPaused = paused;
+      try {
+        localStorage.setItem(REQUESTS_PAUSED_LS_KEY, paused ? '1' : '0');
+      } catch (_e) {}
+    }
+
+    function loadSettingsLocal() {
+      try {
+        state.requestsPaused = localStorage.getItem(REQUESTS_PAUSED_LS_KEY) === '1';
+      } catch (_e) {
+        state.requestsPaused = false;
+      }
+    }
+
     function splitCollectionRows(rows) {
-      const list = Array.isArray(rows) ? rows : [];
+      const all = Array.isArray(rows) ? rows : [];
+      applySettingsRows(all.filter(isSettingsRow));
+      const list = all.filter((r) => !isSettingsRow(r));
       state.projects = list.filter((r) => !isCollectionRow(r));
       state.collection = list.filter((r) => isCollectionRow(r) && isAdminCreatedRow(r)).map(rowToVideo);
     }
@@ -6962,8 +7059,15 @@
           }
 
           supabaseClient.auth.onAuthStateChange((_event, session) => {
+            const before = state.user ? state.user.id : null;
             applySupabaseSession(session);
-            refreshAllViews();
+            const after = state.user ? state.user.id : null;
+            if (before !== after) {
+              // a different person is now signed in: reload only what belongs to them
+              loadAllData();
+            } else {
+              refreshAllViews();
+            }
           });
         } catch (err) {
           console.error('Auth session check error:', err);
