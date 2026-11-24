@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Anwyl 2 — Song Requests &amp; Synced Lyrics</title>
-  <meta name="description" content="Line distribution videos, mostly western boybands. Share song suggestions privately and help improve lyrics with Anwyl 2." />
+  <meta name="description" content="Line distribution videos, mostly western boybands. Browse the collection, send a song request and help improve lyrics with Anwyl 2." />
   <meta name="theme-color" content="#121212" />
   <script>
     (function () {
@@ -895,7 +895,7 @@
       <div class="space-y-4 max-w-2xl">
         <h1 class="mont text-3xl sm:text-5xl font-extrabold leading-[1.1] tracking-tight text-zinc-100">Anwyl <span class="hero-two">2</span></h1>
         <p class="text-sm sm:text-base text-zinc-300 leading-relaxed">
-          Line distribution videos for western boy band songs. Share a song suggestion privately and help correct lyrics.
+          Line distribution videos for western boy band songs. Browse the collection, send a song request and help correct lyrics.
         </p>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
           <button type="button" onclick="switchTab('requests')" class="px-5 py-2.5 rounded-lg bg-[#19e3e0] hover:bg-[#5ff0ee] text-zinc-950 text-sm font-bold transition-colors min-h-[42px]">Send a request</button>
@@ -922,7 +922,7 @@
       <div class="max-w-2xl space-y-5">
         <h2 class="mont text-xl sm:text-2xl font-extrabold text-zinc-100">How each video is made</h2>
         <ol class="space-y-4">
-          <li class="flex gap-4"><span class="mont shrink-0 w-7 h-7 rounded-full border border-edgeHover text-xs font-bold text-[#19e3e0] flex items-center justify-center">1</span><p class="text-sm text-zinc-300"><b class="text-zinc-100">Song selection.</b> Songs are chosen by me, with private viewer suggestions kindly taken into account.</p></li>
+          <li class="flex gap-4"><span class="mont shrink-0 w-7 h-7 rounded-full border border-edgeHover text-xs font-bold text-[#19e3e0] flex items-center justify-center">1</span><p class="text-sm text-zinc-300"><b class="text-zinc-100">Song selection.</b> Songs are picked from viewer requests and my own choices.</p></li>
           <li class="flex gap-4"><span class="mont shrink-0 w-7 h-7 rounded-full border border-edgeHover text-xs font-bold text-[#19e3e0] flex items-center justify-center">2</span><p class="text-sm text-zinc-300"><b class="text-zinc-100">Synced lyrics.</b> Timestamps are imported and checked line by line.</p></li>
           <li class="flex gap-4"><span class="mont shrink-0 w-7 h-7 rounded-full border border-edgeHover text-xs font-bold text-[#19e3e0] flex items-center justify-center">3</span><p class="text-sm text-zinc-300"><b class="text-zinc-100">Line assignment.</b> Each line, and individual words where parts overlap, is assigned to a member.</p></li>
           <li class="flex gap-4"><span class="mont shrink-0 w-7 h-7 rounded-full border border-edgeHover text-xs font-bold text-[#19e3e0] flex items-center justify-center">4</span><p class="text-sm text-zinc-300"><b class="text-zinc-100">Export and publish.</b> Video and thumbnail are exported and uploaded. Viewer corrections are applied afterward.</p></li>
@@ -933,7 +933,7 @@
       <div class="max-w-2xl space-y-4">
         <h2 class="mont text-xl sm:text-2xl font-extrabold text-zinc-100">What you can do here</h2>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="rounded-xl border border-edge bg-surface p-4 space-y-1.5"><div class="mont text-sm font-extrabold text-[#19e3e0]">Request</div><p class="text-xs text-zinc-300 leading-relaxed">Share a song suggestion privately. Each one is read with appreciation.</p></div>
+          <div class="rounded-xl border border-edge bg-surface p-4 space-y-1.5"><div class="mont text-sm font-extrabold text-[#19e3e0]">Request</div><p class="text-xs text-zinc-300 leading-relaxed">Tell me which song you would like to see next.</p></div>
           <div class="rounded-xl border border-edge bg-surface p-4 space-y-1.5"><div class="mont text-sm font-extrabold text-[#19e3e0]">Browse</div><p class="text-xs text-zinc-300 leading-relaxed">Projects, synced lyrics and the collection are open to everyone.</p></div>
           <div class="rounded-xl border border-edge bg-surface p-4 space-y-1.5"><div class="mont text-sm font-extrabold text-[#19e3e0]">Fix lyrics</div><p class="text-xs text-zinc-300 leading-relaxed">Spot a wrong word or line? Suggest a correction on any project.</p></div>
         </div>
@@ -951,7 +951,7 @@
       <div class="videos-header">
         <div class="space-y-1">
           <h1 class="text-xl sm:text-2xl font-semibold text-zinc-100">Highlights</h1>
-          <p class="text-xs sm:text-sm text-zinc-400">Our best line distribution videos. Each one has an accuracy label, a result and a remark.</p>
+          <p class="text-xs sm:text-sm text-zinc-400">A collection of finished line distribution videos. Each one has a status, a result and a remark.</p>
         </div>
         <div id="videoAdminBar" class="hidden"></div>
       </div>
@@ -977,7 +977,7 @@
     <section id="view-requests" class="hidden space-y-5">
       <div class="space-y-1">
         <h1 class="text-xl sm:text-2xl font-semibold text-zinc-100">Song Requests</h1>
-        <p class="text-xs sm:text-sm text-zinc-400">Thank you for sharing a song suggestion. Your request is private and seen only by me. I read each one with appreciation, though I may not be able to make every song.</p>
+        <p class="text-xs sm:text-sm text-zinc-400">Tell me which song you would like to see next. I read every request, though I can't make every song.</p>
       </div>
 
       <!-- Admin only: pause switch -->
@@ -985,13 +985,13 @@
 
       <!-- Shown to everyone while requests are paused -->
       <div id="requestsPausedBanner" class="hidden bg-surface border border-edge rounded-xl px-4 py-3 text-sm text-zinc-300">
-        Requests paused, I'm doing my own picks for now.
+        Requests are closed for now. Check back soon.
       </div>
 
       <!-- Request form card -->
       <div id="requestFormCard" class="bg-surface border border-edge rounded-xl p-4 sm:p-5 space-y-4">
         <div id="requestSignInPrompt" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p class="text-xs sm:text-sm text-zinc-300">Please sign in with Google to send a request. Your request will remain private.</p>
+          <p class="text-xs sm:text-sm text-zinc-300">Please sign in with Google to send a request.</p>
           <button
             type="button"
             onclick="handleGoogleSignIn()"
@@ -2650,7 +2650,7 @@
     function renderMyRequests() {
       const el = document.getElementById('profileMyRequests');
       if (!el) return;
-      if (!state.user) {
+      if (!state.user || state.user.isAdmin) {
         el.innerHTML = '';
         return;
       }
@@ -3025,60 +3025,6 @@
           const lineCount = parsed.lines.length;
           const memberCount = parsed.members.length;
           const canDelete = canManageProject(proj);
-          const isAdminViewer = Boolean(state.user && state.user.isAdmin);
-          const pst = parseProjectStatus(proj.synced_lyrics);
-          const editingStatus = isAdminViewer && state.projStatusEditingId === String(proj.id);
-
-          const statusBadges = pst.statuses
-            .map(
-              (st) =>
-                `<span class="px-2 py-0.5 rounded-md border text-[11px] font-medium ${PROJECT_STATUS_STYLES[st]}">${escapeHtml(st)}</span>`
-            )
-            .join('');
-          const statusDisplayHtml =
-            (statusBadges || pst.remark) && !editingStatus
-              ? `<div class="pt-1 space-y-1">
-                  ${statusBadges ? `<div class="flex flex-wrap items-center gap-1.5">${statusBadges}</div>` : ''}
-                  ${pst.remark ? `<p class="text-xs text-zinc-400">${escapeHtml(pst.remark)}</p>` : ''}
-                </div>`
-              : '';
-
-          const statusEditorHtml = editingStatus
-            ? `<div id="projStatusEditor-${escapeAttr(proj.id)}" class="pt-2 space-y-2.5">
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                  ${PROJECT_STATUS_OPTIONS.map(
-                    (o) => `<label class="inline-flex items-center gap-1.5 text-xs text-zinc-300">
-                      <input type="checkbox" value="${escapeAttr(o)}" ${pst.statuses.includes(o) ? 'checked' : ''} style="accent-color:#19e3e0" />
-                      ${escapeHtml(o)}
-                    </label>`
-                  ).join('')}
-                </div>
-                <input
-                  type="text"
-                  id="projRemarkInput-${escapeAttr(proj.id)}"
-                  maxlength="140"
-                  value="${escapeAttr(pst.remark)}"
-                  placeholder="Remark, one line (e.g. Adlibs need fix, will reupload later)"
-                  class="w-full bg-inset border border-edge rounded-lg px-3 py-2 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
-                />
-                <div class="flex items-center gap-2">
-                  <button type="button" onclick="saveProjectStatus('${escapeAttr(proj.id)}')" class="px-3.5 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold min-h-[38px]">Save</button>
-                  <button type="button" onclick="closeProjectStatusEditor()" class="px-3.5 py-2 rounded-lg bg-inset hover:bg-zinc-800 border border-edge text-xs text-zinc-300 min-h-[38px]">Cancel</button>
-                </div>
-              </div>`
-            : '';
-
-          const statusBtnHtml =
-            isAdminViewer && !editingStatus
-              ? `<button
-                  type="button"
-                  onclick="openProjectStatusEditor('${escapeAttr(proj.id)}')"
-                  class="w-full sm:w-auto px-3.5 py-2.5 rounded-lg bg-inset hover:bg-zinc-800 border border-edge text-xs font-medium text-zinc-300 transition-colors min-h-[42px]"
-                >
-                  Status
-                </button>`
-              : '';
-
           const pendingSugCount = (state.suggestions || []).filter(
             (s) => s.project_id === proj.id && s.status === 'pending'
           ).length;
@@ -3113,8 +3059,6 @@
                   <span>${memberCount} member${memberCount === 1 ? '' : 's'}</span>
                   <span>${proj.youtube_video_id ? 'YT Music attached' : 'No audio link'}</span>
                 </div>
-                ${statusDisplayHtml}
-                ${statusEditorHtml}
               </div>
 
               <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
@@ -3125,7 +3069,6 @@
                 >
                   Open &amp; Sync
                 </button>
-                ${statusBtnHtml}
                 ${deleteBtnHtml}
               </div>
             </article>
@@ -6463,7 +6406,8 @@
     const VIDEO_LABELS = [
       { key: 'Seems Accurate', bg: '#4ade80', fg: '#052e16' },
       { key: 'Needs Fix', bg: '#f87171', fg: '#450a0a' },
-      { key: 'Updated', bg: '#60a5fa', fg: '#0b1e3f' }
+      { key: 'Updated', bg: '#60a5fa', fg: '#0b1e3f' },
+      { key: 'Paused', bg: '#a1a1aa', fg: '#18181b' }
     ];
 
     Object.assign(state, {
@@ -6687,7 +6631,7 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label for="vidAddLabel" class="block text-xs font-medium text-zinc-400 mb-1.5">Label</label>
+                  <label for="vidAddLabel" class="block text-xs font-medium text-zinc-400 mb-1.5">Status</label>
                   <select id="vidAddLabel" class="w-full bg-inset border border-edge rounded-lg px-3 py-2.5 text-base sm:text-sm text-zinc-100 focus:outline-none focus:border-zinc-500 min-h-[44px]">
                     ${videoLabelOptionsHtml('Seems Accurate')}
                   </select>
@@ -6768,7 +6712,7 @@
         el.innerHTML = `
           <div class="bg-surface border border-edge rounded-xl p-8 text-center space-y-1">
             <p class="text-sm font-medium text-zinc-300">No videos match</p>
-            <p class="text-xs text-zinc-500">Try a different search or label filter.</p>
+            <p class="text-xs text-zinc-500">Try a different search or status filter.</p>
           </div>`;
         return;
       }
@@ -6791,7 +6735,7 @@
             ? `
               <div class="video-edit space-y-3">
                 <div>
-                  <label for="vidEditLabel" class="block text-xs font-medium text-zinc-400 mb-1.5">Label</label>
+                  <label for="vidEditLabel" class="block text-xs font-medium text-zinc-400 mb-1.5">Status</label>
                   <select id="vidEditLabel" class="w-full bg-inset border border-edge rounded-lg px-3 py-2.5 text-base sm:text-sm text-zinc-100 focus:outline-none focus:border-zinc-500 min-h-[44px]">
                     ${videoLabelOptionsHtml(v.label)}
                   </select>
