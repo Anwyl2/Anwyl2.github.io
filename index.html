@@ -814,7 +814,8 @@
         </button>
 
         <!-- Menu (three lines) -->
-        <button type="button" id="menuBtn" class="menu-btn" onclick="openNavDrawer()" aria-label="Open menu" aria-expanded="false" aria-controls="navDrawer">
+        <button type="button" id="menuBtn" class="menu-btn" onclick="openNavDrawer()" aria-label="Open menu" aria-expanded="false" aria-controls="navDrawer" style="position: relative">
+          <span id="menuNotifDot" class="hidden" aria-hidden="true" style="position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#10b981"></span>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
             <line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" />
           </svg>
@@ -1219,15 +1220,23 @@
          SECTION 2B: PROJECT PLAYER & CUSTOM LINE RESYNC STUDIO
          =================================================================== -->
     <section id="view-project-player" class="hidden pb-40 sm:pb-32">
-      <div id="projectPlayerContainer" class="space-y-6"></div>
+      <style>
+        /* The discussion sits under the song title without living inside the re-rendered container */
+        #projectPlayerWrap { display: flex; flex-direction: column; gap: 1.5rem; }
+        #projectPlayerContainer { display: contents; }
+        #projectPlayerContainer > :nth-child(-n+2) { order: -2; }
+        #projectChat { order: -1; }
+      </style>
+      <div id="projectPlayerWrap">
+      <div id="projectPlayerContainer"></div>
 
       <!-- Discussion: kept outside the player container so re-renders don't erase what is being typed -->
-      <div id="projectChat" class="hidden mt-6 bg-surface border border-edge rounded-xl p-4 sm:p-5 space-y-3">
+      <div id="projectChat" class="hidden bg-surface border border-edge rounded-xl p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between gap-3">
           <h3 class="text-sm font-semibold text-zinc-100">Discussion <span id="projectChatCount" class="text-xs font-normal text-zinc-500"></span></h3>
           <button type="button" onclick="loadProjectChat()" class="px-3 py-1.5 rounded-lg bg-inset hover:bg-zinc-800 border border-edge text-xs text-zinc-300 transition-colors min-h-[34px]">Refresh</button>
         </div>
-        <div id="projectChatList" class="bg-inset border border-edge rounded-xl max-h-96 overflow-y-auto"></div>
+        <div id="projectChatList" class="bg-inset border border-edge rounded-xl max-h-64 overflow-y-auto"></div>
         <form id="projectChatForm" class="space-y-2" onsubmit="event.preventDefault(); sendProjectMessage();">
           <div class="flex items-end gap-2">
             <textarea
@@ -1250,6 +1259,7 @@
           <p class="text-xs text-zinc-400">Sign in with Google to join the discussion.</p>
           <button type="button" onclick="handleGoogleSignIn()" class="w-full sm:w-auto px-3.5 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold min-h-[38px] shrink-0">Sign in with Google</button>
         </div>
+      </div>
       </div>
     </section>
 
@@ -1382,7 +1392,7 @@
       <div class="flex items-center justify-between gap-2 shrink-0">
         <div>
           <h3 id="notificationsModalTitle" class="text-base font-semibold text-zinc-100">Notifications</h3>
-          <p class="text-xs text-zinc-400">Tap a suggestion notification to inspect all proposed changes.</p>
+          <p class="text-xs text-zinc-400">Tap a notification to open it.</p>
         </div>
         <div class="flex items-center gap-2">
           <button
@@ -1880,7 +1890,11 @@
     }
 
     function getUnreadNotificationsCount() {
-      return getUnreadSuggestionNotificationsCount() + (state.user ? getUnreadAnnouncements().length : 0);
+      return (
+        getUnreadSuggestionNotificationsCount() +
+        getUnreadChatCount() +
+        (state.user ? getUnreadAnnouncements().length : 0)
+      );
     }
 
     function getUnreadSuggestionNotificationsCount() {
@@ -1931,6 +1945,7 @@
       }
 
       markAllAnnouncementsSeen();
+      markAllChatSeen();
       renderAuthHeader();
       renderNotificationsList();
     }
@@ -1940,7 +1955,7 @@
       if (!container || !state.user) return;
 
       const items = getMyNotifications();
-      const annHtml = buildAnnouncementsSectionHtml();
+      const annHtml = buildAnnouncementsSectionHtml() + buildChatNotificationsHtml();
       if (items.length === 0 && annHtml) {
         container.innerHTML = annHtml;
         return;
@@ -1949,7 +1964,7 @@
         container.innerHTML = `
           <div class="bg-inset border border-edge rounded-xl p-6 text-center space-y-1">
             <p class="text-sm font-medium text-zinc-300">No notifications yet</p>
-            <p class="text-xs text-zinc-500">When someone suggests member changes on your project, it will appear here.</p>
+            <p class="text-xs text-zinc-500">Messages and suggested changes on your projects will appear here.</p>
           </div>
         `;
         return;
@@ -2030,6 +2045,7 @@
 
         saveToLocalFallback();
         refreshAllViews();
+        loadChatNotifications();
       } catch (err) {
         console.error('Data load error, using cached data:', err);
         state.supabaseOffline = true;
@@ -2113,6 +2129,8 @@
     function renderAuthHeader() {
       const desktopArea = document.getElementById('authArea');
       const mobileArea = document.getElementById('mobileAuthArea');
+      const menuDot = document.getElementById('menuNotifDot');
+      if (menuDot) menuDot.classList.toggle('hidden', !state.user || getUnreadNotificationsCount() === 0);
 
       if (!state.user) {
         if (desktopArea) {
@@ -3347,6 +3365,9 @@
         if (request !== chat.request || projectId !== chat.projectId) return;
         chat.messages = (data || []).reverse();
         chat.status = 'ready';
+        if (state.activeTab === 'project-player' && document.visibilityState === 'visible') {
+          markChatSeen(projectId, chat.messages);
+        }
       } catch (err) {
         console.error('Discussion load error:', err);
         if (request !== chat.request || projectId !== chat.projectId) return;
@@ -3494,6 +3515,8 @@
         if (error) throw error;
         if (!data || !data.length) throw new Error('Nothing was deleted');
         chat.messages = chat.messages.filter((m) => String(m.id) !== String(messageId));
+        chatNotes.items = chatNotes.items.filter((m) => String(m.id) !== String(messageId));
+        renderAuthHeader();
         renderProjectChat();
         showToast('Message deleted.', 'info');
       } catch (err) {
@@ -3505,6 +3528,163 @@
     setInterval(() => {
       if (state.activeTab === 'project-player' && document.visibilityState === 'visible') loadProjectChat();
     }, CHAT_REFRESH_MS);
+
+    // ----- Message notifications for project creators -----
+    // Worked out from project_comments, so nothing extra is stored in the database.
+    // What has been read is remembered on this device.
+    const CHAT_SEEN_KEY = 'anwyl2_chat_seen';
+    const CHAT_NOTIFY_MS = 60000;
+    const chatNotes = { userId: null, items: [], announced: new Set(), request: 0 };
+
+    function readChatSeen() {
+      if (!state.user) return {};
+      try {
+        return JSON.parse(localStorage.getItem(CHAT_SEEN_KEY + ':' + state.user.id) || '{}') || {};
+      } catch (_e) {
+        return {};
+      }
+    }
+
+    function writeChatSeen(seen) {
+      if (!state.user) return;
+      try {
+        localStorage.setItem(CHAT_SEEN_KEY + ':' + state.user.id, JSON.stringify(seen));
+      } catch (_e) {}
+    }
+
+    // messages from other people on projects the signed-in person created, newest first
+    function getMyChatNotes() {
+      if (!state.user || chatNotes.userId !== state.user.id) return [];
+      const mine = new Set(
+        state.projects.filter((p) => p.created_by_id === state.user.id).map((p) => p.id)
+      );
+      return chatNotes.items.filter((m) => mine.has(m.project_id) && m.user_id !== state.user.id);
+    }
+
+    function isChatUnread(msg, seen) {
+      return new Date(msg.created_at).getTime() > (Number(seen[msg.project_id]) || 0);
+    }
+
+    function getUnreadChatCount() {
+      const seen = readChatSeen();
+      return getMyChatNotes().filter((m) => isChatUnread(m, seen)).length;
+    }
+
+    function markChatSeen(projectId, messages) {
+      if (!state.user || !messages.length) return;
+      const seen = readChatSeen();
+      const newest = Math.max(...messages.map((m) => new Date(m.created_at).getTime() || 0));
+      if (newest <= (Number(seen[projectId]) || 0)) return;
+      seen[projectId] = newest;
+      writeChatSeen(seen);
+      renderAuthHeader();
+    }
+
+    function markAllChatSeen() {
+      const seen = readChatSeen();
+      getMyChatNotes().forEach((m) => {
+        seen[m.project_id] = Math.max(Number(seen[m.project_id]) || 0, new Date(m.created_at).getTime() || 0);
+      });
+      writeChatSeen(seen);
+    }
+
+    async function loadChatNotifications() {
+      const request = ++chatNotes.request;
+      if (!state.user || !isSupabaseConfigured || !supabaseClient) return;
+      const userId = state.user.id;
+      const ids = state.projects.filter((p) => p.created_by_id === userId).map((p) => p.id);
+      let items = [];
+      if (ids.length) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('project_comments')
+            .select('id, project_id, user_id, user_name, body, created_at')
+            .in('project_id', ids)
+            .neq('user_id', userId)
+            .order('created_at', { ascending: false })
+            .limit(50);
+          if (error) throw error;
+          items = data || [];
+        } catch (err) {
+          console.error('Message notification error:', err);
+          return;
+        }
+      }
+      if (request !== chatNotes.request || !state.user || state.user.id !== userId) return;
+      chatNotes.userId = userId;
+      chatNotes.items = items;
+
+      // someone reading that project right now doesn't need to be told
+      if (
+        state.activeTab === 'project-player' &&
+        document.visibilityState === 'visible' &&
+        ids.includes(state.activeProjectId)
+      ) {
+        const here = items.filter((m) => m.project_id === state.activeProjectId);
+        if (here.some((m) => isChatUnread(m, readChatSeen()))) loadProjectChat();
+        markChatSeen(state.activeProjectId, here);
+      }
+
+      const seen = readChatSeen();
+      const fresh = getMyChatNotes().filter((m) => isChatUnread(m, seen) && !chatNotes.announced.has(m.id));
+      fresh.forEach((m) => chatNotes.announced.add(m.id));
+      if (fresh.length) {
+        const proj = state.projects.find((p) => p.id === fresh[0].project_id);
+        showToast(
+          fresh.length === 1
+            ? fresh[0].user_name + ' sent a message on ' + (proj ? proj.song_title : 'your project')
+            : 'You have ' + fresh.length + ' new messages on your projects',
+          'success'
+        );
+      }
+
+      renderAuthHeader();
+      const modal = document.getElementById('notificationsModal');
+      if (modal && !modal.classList.contains('hidden')) renderNotificationsList();
+    }
+
+    // one card per project, showing its latest message
+    function buildChatNotificationsHtml() {
+      const seen = readChatSeen();
+      const groups = new Map();
+      getMyChatNotes().forEach((m) => {
+        if (!groups.has(m.project_id)) groups.set(m.project_id, []);
+        groups.get(m.project_id).push(m);
+      });
+      return [...groups.entries()]
+        .map(([projectId, messages]) => {
+          const proj = state.projects.find((p) => p.id === projectId);
+          const latest = messages[0];
+          const unread = messages.filter((m) => isChatUnread(m, seen)).length;
+          return `
+            <button
+              type="button"
+              onclick="openProjectFromMessage('${escapeAttr(projectId)}')"
+              class="w-full text-left bg-inset hover:bg-zinc-800/90 border ${unread ? 'border-emerald-500/50' : 'border-edge'} rounded-xl p-3.5 transition-colors space-y-1.5"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-sky-500/15 text-sky-300 border border-sky-500/30">${unread ? unread + ' new' : 'Messages'}</span>
+                <span class="text-[11px] text-zinc-500">${formatRelativeTime(latest.created_at)}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-zinc-200 leading-snug"><strong>${escapeHtml(latest.user_name)}</strong> sent a message on <strong>${escapeHtml(proj ? proj.song_title : 'your project')}</strong></p>
+              <p class="text-xs text-zinc-400 italic line-clamp-2" style="overflow-wrap:anywhere">"${escapeHtml(latest.body)}"</p>
+            </button>`;
+        })
+        .join('');
+    }
+
+    function openProjectFromMessage(projectId) {
+      closeNotificationsModal();
+      openProjectPlayer(projectId);
+      window.scrollTo({ top: 0 });
+    }
+
+    setInterval(() => {
+      if (document.visibilityState === 'visible') loadChatNotifications();
+    }, CHAT_NOTIFY_MS);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') loadChatNotifications();
+    });
 
     // ---------------------------------------------------------------------
     // 8. PROJECT PLAYER, SYNC STUDIO, MEMBERS, MULTI-SELECT & SUGGESTIONS
@@ -3538,6 +3718,7 @@
       state.activeLineIndex = -1;
 
       switchTab('project-player');
+      loadProjectChat();
     }
 
     function renderProjectPlayerView() {
