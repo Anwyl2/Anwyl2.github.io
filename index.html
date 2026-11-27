@@ -1218,8 +1218,39 @@
     <!-- ===================================================================
          SECTION 2B: PROJECT PLAYER & CUSTOM LINE RESYNC STUDIO
          =================================================================== -->
-    <section id="view-project-player" class="hidden">
-      <div id="projectPlayerContainer" class="space-y-6 pb-40 sm:pb-32"></div>
+    <section id="view-project-player" class="hidden pb-40 sm:pb-32">
+      <div id="projectPlayerContainer" class="space-y-6"></div>
+
+      <!-- Discussion: kept outside the player container so re-renders don't erase what is being typed -->
+      <div id="projectChat" class="hidden mt-6 bg-surface border border-edge rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-sm font-semibold text-zinc-100">Discussion <span id="projectChatCount" class="text-xs font-normal text-zinc-500"></span></h3>
+          <button type="button" onclick="loadProjectChat()" class="px-3 py-1.5 rounded-lg bg-inset hover:bg-zinc-800 border border-edge text-xs text-zinc-300 transition-colors min-h-[34px]">Refresh</button>
+        </div>
+        <div id="projectChatList" class="bg-inset border border-edge rounded-xl max-h-96 overflow-y-auto"></div>
+        <form id="projectChatForm" class="space-y-2" onsubmit="event.preventDefault(); sendProjectMessage();">
+          <div class="flex items-end gap-2">
+            <textarea
+              id="projectChatInput"
+              rows="2"
+              maxlength="300"
+              aria-label="Message"
+              placeholder="Suggest a correction or share your take..."
+              oninput="updateProjectChatLength()"
+              class="w-full flex-1 resize-none bg-inset border border-edge rounded-lg px-3.5 py-2.5 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
+            ></textarea>
+            <button type="submit" id="projectChatSendBtn" class="px-4 py-2.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-sm font-semibold transition-colors min-h-[44px] shrink-0">Send</button>
+          </div>
+          <div class="flex justify-between gap-3 text-[11px] text-zinc-500">
+            <span>Everyone can see this. Keep it respectful.</span>
+            <span id="projectChatLength" class="font-mono shrink-0">0/300</span>
+          </div>
+        </form>
+        <div id="projectChatSignIn" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-xs text-zinc-400">Sign in with Google to join the discussion.</p>
+          <button type="button" onclick="handleGoogleSignIn()" class="w-full sm:w-auto px-3.5 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold min-h-[38px] shrink-0">Sign in with Google</button>
+        </div>
+      </div>
     </section>
 
     <!-- ===================================================================
@@ -3216,6 +3247,11 @@
         return;
       }
 
+      if (target.type === 'chat') {
+        await deleteProjectMessage(target.id);
+        return;
+      }
+
       if (target.type === 'video') {
         await deleteCollectionVideo(target.id);
         return;
@@ -3262,6 +3298,215 @@
     }
 
     // ---------------------------------------------------------------------
+    // 8A. PROJECT DISCUSSION
+    //   Table: public.project_comments (see project_discussion.sql).
+    //   Storage limits are enforced by the database, not by this page.
+    // ---------------------------------------------------------------------
+    const CHAT_MAX_LENGTH = 300;
+    const CHAT_SHOWN = 100;
+    const CHAT_REFRESH_MS = 30000;
+    const chat = { projectId: null, messages: [], status: 'loading', sending: false, drafts: {}, request: 0 };
+
+    // called on every project render; only reloads when a different project is opened
+    function syncProjectChat() {
+      const panel = document.getElementById('projectChat');
+      const input = document.getElementById('projectChatInput');
+      if (!panel || !input) return;
+      if (!isSupabaseConfigured || !supabaseClient) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+
+      if (chat.projectId !== state.activeProjectId) {
+        if (chat.projectId) chat.drafts[chat.projectId] = input.value;
+        chat.projectId = state.activeProjectId;
+        chat.messages = [];
+        chat.status = 'loading';
+        input.value = chat.drafts[chat.projectId] || '';
+        updateProjectChatLength();
+        renderProjectChat();
+        loadProjectChat();
+      } else {
+        renderProjectChat();
+      }
+    }
+
+    async function loadProjectChat() {
+      const projectId = chat.projectId;
+      if (!projectId || !supabaseClient) return;
+      const request = ++chat.request;
+      try {
+        const { data, error } = await supabaseClient
+          .from('project_comments')
+          .select('id, user_id, user_name, body, created_at')
+          .eq('project_id', projectId)
+          .order('created_at', { ascending: false })
+          .limit(CHAT_SHOWN);
+        if (error) throw error;
+        if (request !== chat.request || projectId !== chat.projectId) return;
+        chat.messages = (data || []).reverse();
+        chat.status = 'ready';
+      } catch (err) {
+        console.error('Discussion load error:', err);
+        if (request !== chat.request || projectId !== chat.projectId) return;
+        if (chat.status !== 'ready') chat.status = 'error';
+      }
+      renderProjectChat();
+    }
+
+    function formatChatTime(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    }
+
+    function renderProjectChat() {
+      const list = document.getElementById('projectChatList');
+      if (!list) return;
+      const form = document.getElementById('projectChatForm');
+      const signIn = document.getElementById('projectChatSignIn');
+      const count = document.getElementById('projectChatCount');
+      if (form) form.classList.toggle('hidden', !state.user);
+      if (signIn) signIn.classList.toggle('hidden', Boolean(state.user));
+      if (count) count.textContent = chat.messages.length ? '(' + chat.messages.length + ')' : '';
+
+      const proj = state.projects.find((p) => p.id === chat.projectId);
+      let html = '';
+      if (chat.status === 'loading') {
+        html = '<p class="px-3 py-4 text-xs text-zinc-500">Loading...</p>';
+      } else if (chat.status === 'error') {
+        html = `<p class="px-3 py-4 text-xs text-zinc-500">${
+          state.user && state.user.isAdmin
+            ? 'Could not load. Did you run project_discussion.sql in Supabase?'
+            : 'Could not load the discussion.'
+        }</p>`;
+      } else if (!chat.messages.length) {
+        html = '<p class="px-3 py-4 text-xs text-zinc-500">No messages yet. Start the conversation.</p>';
+      } else {
+        const me = state.user ? state.user.id : null;
+        const canModerate = Boolean(proj && canManageProject(proj));
+        html = chat.messages
+          .map((m) => {
+            const isCreator = Boolean(proj && m.user_id === proj.created_by_id);
+            const actions = [
+              me && m.user_id !== me
+                ? `<button type="button" onclick="replyToProjectMessage('${escapeAttr(m.id)}')" class="text-[11px] text-zinc-500 hover:text-zinc-300 py-1">Reply</button>`
+                : '',
+              me && (m.user_id === me || canModerate)
+                ? `<button type="button" onclick="promptDeleteProjectMessage('${escapeAttr(m.id)}')" class="text-[11px] text-zinc-500 hover:text-rose-400 py-1">Delete</button>`
+                : ''
+            ].join('');
+            return `
+              <div class="px-3 py-2.5 border-b border-edge last:border-b-0">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="text-xs font-semibold text-zinc-100 truncate">${escapeHtml(m.user_name)}</span>
+                    ${isCreator ? '<span class="px-1.5 py-0.5 text-[10px] font-semibold uppercase rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">Creator</span>' : ''}
+                  </div>
+                  <span class="text-[11px] text-zinc-500 shrink-0">${escapeHtml(formatChatTime(m.created_at))}</span>
+                </div>
+                <p class="text-sm text-zinc-300 whitespace-pre-wrap break-words mt-1" style="overflow-wrap:anywhere">${escapeHtml(m.body)}</p>
+                ${actions ? `<div class="flex gap-4 mt-0.5">${actions}</div>` : ''}
+              </div>`;
+          })
+          .join('');
+      }
+
+      // leave the list alone if nothing changed, so scrolling isn't interrupted
+      if (list.dataset.html === html) return;
+      const stickToBottom =
+        list.dataset.project !== String(chat.projectId) ||
+        list.dataset.ready !== '1' ||
+        list.scrollHeight - list.scrollTop - list.clientHeight < 60;
+      const previousScroll = list.scrollTop;
+      list.innerHTML = html;
+      list.dataset.html = html;
+      list.dataset.project = String(chat.projectId);
+      list.dataset.ready = chat.status === 'ready' ? '1' : '0';
+      list.scrollTop = stickToBottom ? list.scrollHeight : previousScroll;
+    }
+
+    function updateProjectChatLength() {
+      const input = document.getElementById('projectChatInput');
+      const label = document.getElementById('projectChatLength');
+      if (input && label) label.textContent = input.value.length + '/' + CHAT_MAX_LENGTH;
+    }
+
+    function replyToProjectMessage(messageId) {
+      const msg = chat.messages.find((m) => String(m.id) === String(messageId));
+      const input = document.getElementById('projectChatInput');
+      if (!msg || !input) return;
+      const mention = '@' + msg.user_name + ' ';
+      if (!input.value.startsWith(mention)) input.value = (mention + input.value).slice(0, CHAT_MAX_LENGTH);
+      updateProjectChatLength();
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+
+    async function sendProjectMessage() {
+      if (!state.user) {
+        showToast('Sign in with Google to send a message.', 'info');
+        return;
+      }
+      const input = document.getElementById('projectChatInput');
+      const btn = document.getElementById('projectChatSendBtn');
+      const projectId = chat.projectId;
+      if (!input || !projectId || chat.sending) return;
+      const body = input.value.replace(/\n{3,}/g, '\n\n').trim().slice(0, CHAT_MAX_LENGTH);
+      if (!body) return;
+
+      chat.sending = true;
+      if (btn) btn.disabled = true;
+      try {
+        const { error } = await supabaseClient
+          .from('project_comments')
+          .insert({ project_id: projectId, user_id: state.user.id, user_name: state.user.name, body: body });
+        if (error) throw error;
+        chat.drafts[projectId] = '';
+        if (chat.projectId === projectId) {
+          input.value = '';
+          updateProjectChatLength();
+          const list = document.getElementById('projectChatList');
+          if (list) list.dataset.ready = '0';
+          await loadProjectChat();
+        }
+      } catch (err) {
+        console.error('Send message error:', err);
+        // P0001 = a limit message written in project_discussion.sql
+        showToast(err && err.code === 'P0001' ? err.message : 'Could not send your message.', 'error');
+      } finally {
+        chat.sending = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function promptDeleteProjectMessage(messageId) {
+      state.pendingDeleteTarget = { type: 'chat', id: messageId };
+      const msgEl = document.getElementById('confirmDeleteMessage');
+      if (msgEl) msgEl.textContent = 'Are you sure you want to delete this message?';
+      document.getElementById('confirmDeleteModal')?.classList.remove('hidden');
+    }
+
+    async function deleteProjectMessage(messageId) {
+      try {
+        const { data, error } = await supabaseClient.from('project_comments').delete().eq('id', messageId).select();
+        if (error) throw error;
+        if (!data || !data.length) throw new Error('Nothing was deleted');
+        chat.messages = chat.messages.filter((m) => String(m.id) !== String(messageId));
+        renderProjectChat();
+        showToast('Message deleted.', 'info');
+      } catch (err) {
+        console.error('Delete message error:', err);
+        showToast('Could not delete that message.', 'error');
+      }
+    }
+
+    setInterval(() => {
+      if (state.activeTab === 'project-player' && document.visibilityState === 'visible') loadProjectChat();
+    }, CHAT_REFRESH_MS);
+
+    // ---------------------------------------------------------------------
     // 8. PROJECT PLAYER, SYNC STUDIO, MEMBERS, MULTI-SELECT & SUGGESTIONS
     // ---------------------------------------------------------------------
     function openProjectPlayer(projectId) {
@@ -3304,6 +3549,8 @@
         switchTab('projects');
         return;
       }
+
+      syncProjectChat();
 
       const canSave = canManageProject(proj);
       const isSuggestingMode = Boolean(state.user && !canSave);
