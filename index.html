@@ -2162,11 +2162,11 @@
     // 5. SONG REQUESTS: PRIVATE FEEDBACK FORM, MY REQUESTS & ADMIN LIST
     // ---------------------------------------------------------------------
     // Quiet anti-spam limits only (nothing is shown unless one is hit). Admin is exempt.
-    const REQUEST_LIMITS = { perDay: 3, cooldownSeconds: 300 };
+    const REQUEST_LIMITS = { perWeek: 1 };
     const PROJECT_LIMITS = { perDay: 2, cooldownSeconds: 600 };
-    const LAST_REQUEST_KEY = 'anwyl2_last_request_at';
     const LAST_PROJECT_KEY = 'anwyl2_last_project_at';
     const DAY_MS = 24 * 60 * 60 * 1000;
+    const WEEK_MS = 7 * DAY_MS;
 
     function formatDuration(totalSeconds) {
       const sec = Math.max(0, Math.ceil(totalSeconds));
@@ -2178,16 +2178,25 @@
       return rem ? hrs + 'h ' + rem + 'm' : hrs + 'h';
     }
 
-    function getMyRecentItems(list, idField) {
+    function getMyRecentItems(list, idField, windowMs = DAY_MS) {
       if (!state.user) return [];
-      const cutoff = Date.now() - DAY_MS;
+      const cutoff = Date.now() - windowMs;
       return list
         .filter((x) => x[idField] === state.user.id && (new Date(x.created_at).getTime() || 0) > cutoff)
         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
     }
 
-    function getMyRequestsToday() {
-      return getMyRecentItems(state.requests, 'requested_by_id');
+    function getMyRequestsThisWeek() {
+      return getMyRecentItems(state.requests, 'requested_by_id', WEEK_MS);
+    }
+
+    // empty string means the person can send a request now
+    function getRequestLimitMessage() {
+      const recent = getMyRequestsThisWeek();
+      if (recent.length < REQUEST_LIMITS.perWeek) return '';
+      const opensAt = new Date(new Date(recent[recent.length - REQUEST_LIMITS.perWeek].created_at).getTime() + WEEK_MS);
+      const when = opensAt.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      return 'You can send 1 request per week. Your next one opens on ' + when + '.';
     }
 
     function getMyProjectsToday() {
@@ -2215,10 +2224,6 @@
       return Math.max(0, Math.ceil((last + cooldownSeconds * 1000 - Date.now()) / 1000));
     }
 
-    function getCooldownLeftSeconds() {
-      return getCooldownLeft(state.requests, 'requested_by_id', LAST_REQUEST_KEY, REQUEST_LIMITS.cooldownSeconds);
-    }
-
     function getProjectCooldownLeftSeconds() {
       return getCooldownLeft(state.projects, 'created_by_id', LAST_PROJECT_KEY, PROJECT_LIMITS.cooldownSeconds);
     }
@@ -2230,10 +2235,7 @@
         el.textContent = '';
         return;
       }
-      el.textContent =
-        getMyRequestsToday().length >= REQUEST_LIMITS.perDay
-          ? "That's plenty for today, you can send more tomorrow."
-          : '';
+      el.textContent = getRequestLimitMessage() || 'You can send 1 request per week.';
     }
 
     function updateProjectQuotaNote() {
@@ -2457,17 +2459,15 @@
       link = safeHttpUrl(link);
 
       if (!state.user.isAdmin) {
-        if (getMyRequestsToday().length >= REQUEST_LIMITS.perDay) {
-          showToast("That's plenty for today, you can send more tomorrow.", 'info');
-          return;
-        }
-        if (getCooldownLeftSeconds() > 0) {
-          showToast('Give it a minute before sending another.', 'info');
+        const limitMessage = getRequestLimitMessage();
+        if (limitMessage) {
+          showToast(limitMessage, 'info');
           return;
         }
       }
 
       const btn = document.getElementById('submitRequestBtn');
+      if (btn && btn.disabled) return;
       const payload = {
         // keeps the same columns as before; the id is just a unique placeholder (no YouTube search anymore)
         youtube_video_id: 'req-' + Math.random().toString(36).slice(2, 9).padEnd(7, '0'),
@@ -2501,9 +2501,6 @@
           });
         }
 
-        try {
-          localStorage.setItem(LAST_REQUEST_KEY + ':' + state.user.id, String(Date.now()));
-        } catch (_e) {}
         saveToLocalFallback();
 
         ['reqTitleInput', 'reqArtistInput', 'reqLinkInput', 'reqNoteInput'].forEach((id) => {
