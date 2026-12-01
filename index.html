@@ -24,9 +24,26 @@ html[data-theme="light"] header img{filter:brightness(.55)}
 button,.btn{font:inherit;font-weight:600;font-size:14px;min-height:44px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button:disabled{opacity:.45;cursor:default}
 .primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-nav{display:flex;gap:6px;border-bottom:1px solid var(--line)}
-nav a{padding:12px 14px;min-height:44px;font-weight:700;font-size:14px;text-decoration:none;color:var(--soft);border-bottom:3px solid transparent}
+nav{display:flex;flex-wrap:wrap;column-gap:6px;border-bottom:1px solid var(--line)}
+nav a{padding:12px 8px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;min-height:44px;font-weight:700;font-size:13px;text-decoration:none;color:var(--soft);border-bottom:3px solid transparent}
 nav a[aria-current="page"]{color:var(--text);border-bottom-color:var(--accent)}
+#more svg,.locked svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#more{margin-left:auto;position:relative}
+#more summary{list-style:none;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:var(--soft);font-size:14px;letter-spacing:1px;border-bottom:3px solid transparent;font-weight:700}
+#more summary::-webkit-details-marker{display:none}
+#more.current summary{color:var(--text);border-bottom-color:var(--line)}
+#more>div{position:absolute;right:0;top:calc(100% + 4px);z-index:4;min-width:180px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+#more a{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;font-weight:500;border:0;border-radius:9px}
+#more a[aria-current="page"]{background:var(--field)}
+#more a svg{width:13px;height:13px;align-self:center}
+.locked{margin-top:32px;text-align:center;padding:24px 0}
+.locked svg{width:24px;height:24px;color:var(--soft);margin-bottom:8px}
+.locked h2{font-size:18px;margin:0}
+.locked p{color:var(--soft);font-size:14px;margin:6px 0 12px}
+.support{margin-top:20px;font-size:13px;color:var(--soft);text-align:center}
+.support summary{font-weight:500;min-height:44px;padding:11px 0}
+.support[open]{text-align:left}
+.support ol.steps{margin:14px 0}
 main>section:first-child{margin-top:32px}
 .hero{display:flex;flex-wrap:wrap;gap:20px;align-items:center;padding:32px 0 8px}
 .hero>div{flex:1 1 280px}
@@ -140,6 +157,13 @@ summary{cursor:pointer;font-weight:600;padding:4px 0}
   <nav aria-label="Pages">
     <a href="#home" data-page="home">Home</a>
     <a href="#highlights" data-page="highlights">Highlights</a>
+    <details id="more">
+      <summary aria-label="More pages" title="More">&bull;&bull;&bull;</summary>
+      <div>
+        <a href="#requests" data-page="requests">Free Requests <svg viewBox="0 0 24 24" aria-label="Locked" role="img"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></a>
+        <a href="#projects" data-page="projects">Projects <svg viewBox="0 0 24 24" aria-label="Locked" role="img"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></a>
+      </div>
+    </details>
   </nav>
   <main id="page" aria-live="polite"></main>
   <footer>
@@ -193,7 +217,14 @@ const DEFAULTS = {
       body: 'Line Distribution Editor\nA browser-based tool for editing K-pop line distributions synced to a video, with timeline editing, animated member bars and video export.\n\nLine Distribution Thumbnail Maker\nA browser-based tool for making line distribution video thumbnails, with member icons, a resizable portrait, theme colors and a generated gradient background.\n\nMy role in both: I planned the features, designed the layout, wrote code and tested for bugs, with help from AI tools.' },
     { type: 'text', title: 'Contact', show: true, body: 'Email: leejxnn@proton.me' }
   ],
-  videos: []
+  videos: [],
+  support: {
+    show: true,
+    url: 'https://ko-fi.com/anwyl2',
+    title: 'Support me on Ko-fi (optional)',
+    note: "Support is completely optional. You can add a song suggestion to your tip, but a tip is a gift, so the song isn't guaranteed.",
+    steps: 'Tap "Open Ko-fi" below.\nTap the tip button.\nChoose how much coffee to send.\nOptional: type your song title and artist in the message box.\nSend your tip.'
+  }
 };
 
 const $ = (id) => document.getElementById(id);
@@ -203,6 +234,7 @@ const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '').trim()) ? String(u)
 const safePhoto = (u) => (/^data:image\/(png|jpe?g|webp);base64,/i.test(u || '') ? u : safeUrl(u));
 // buttons may also open an email or the Highlights page
 const safeLink = (u) => { const t = String(u || '').trim(); return /^(mailto:[^\s@]+@[^\s@]+|#highlights$)/i.test(t) ? t : safeUrl(t); };
+const kofiUrl = (u) => (/^https:\/\/(www\.)?ko-fi\.com\/[A-Za-z0-9_]+\/?$/i.test(String(u || '').trim()) ? String(u).trim() : '');
 const youTubeId = (u) => (String(u || '').match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/) || [])[1] || '';
 
 const db = window.supabase ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY) : null;
@@ -227,6 +259,8 @@ function clean(data) {
   const d = Object.assign(copy(DEFAULTS), data || {});
   ['links', 'sections', 'videos'].forEach((k) => { if (!Array.isArray(d[k])) d[k] = copy(DEFAULTS[k]); });
   // the Highlights page settings are always the first entry
+  d.support = Object.assign(copy(DEFAULTS.support), d.support);
+  delete d.kofi;
   const highlights = d.sections.find((s) => s.type === 'videos') || copy(DEFAULTS.sections[0]);
   highlights.show = true;
   d.sections = [highlights].concat(d.sections.filter((s) => s.type !== 'videos'));
@@ -248,6 +282,28 @@ function videoHtml(v) {
       ${v.remark ? `<p>${esc(v.remark)}</p>` : ''}
       ${colors ? `<span class="tag" style="background:${colors[0]};color:${colors[1]}">${esc(v.label)}</span>` : ''}
     </div></${tag}>`;
+}
+
+// shown for display only: these features can't be used right now
+const LOCKED_PAGES = { requests: 'Free Requests', projects: 'Projects' };
+function lockedHtml(title) {
+  return `<div class="locked"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    <h2>${title}</h2><p>Not available right now.</p>
+    ${title === LOCKED_PAGES.projects ? "<p>Don't worry, the previous projects aren't gone. They're just unavailable for now.</p>" : ''}
+    <a class="btn" href="#highlights">Watch highlights</a></div>`;
+}
+
+// optional tip section: closed until tapped, only on the Free Requests page
+function supportHtml() {
+  const s = site.support;
+  const url = kofiUrl(s.url);
+  if (!s.show || !url) return '';
+  const steps = String(s.steps).split('\n').filter((l) => l.trim());
+  return `<details class="support"><summary>${esc(s.title)}</summary>
+    <p class="body">${esc(s.note)}</p>
+    <ol class="steps">${steps.map((l) => `<li><span>${esc(l)}</span></li>`).join('')}</ol>
+    <a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open Ko-fi</a>
+  </details>`;
 }
 
 // Highlights has its own page
@@ -281,11 +337,17 @@ function render() {
   $('footerName').textContent = site.name;
   const photo = safePhoto(site.photo);
   const links = site.links.filter((l) => safeLink(l.url));
-  const current = location.hash === '#highlights' ? 'highlights' : 'home';
-  document.querySelectorAll('nav a').forEach((a) => {
+  const hash = location.hash.slice(1);
+  const current = hash === 'highlights' || Object.hasOwn(LOCKED_PAGES, hash) ? hash : 'home';
+  document.querySelectorAll('a[data-page]').forEach((a) => {
     if (a.dataset.page === current) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
+  $('more').classList.toggle('current', Object.hasOwn(LOCKED_PAGES, current));
+  if (Object.hasOwn(LOCKED_PAGES, current)) {
+    $('page').innerHTML = lockedHtml(LOCKED_PAGES[current]) + (current === 'requests' ? supportHtml() : '');
+    return;
+  }
   if (current === 'highlights') {
     $('page').innerHTML = highlightsHtml();
     return;
@@ -379,6 +441,13 @@ function renderForm(openKey) {
       <label>Accent color<input type="color" data-path="accent" value="${esc(draft.accent)}"></label>
       <label>Photo (optional)<input type="file" id="photoInput" accept="image/*"></label>
       ${draft.photo ? '<div class="row"><button type="button" data-act="nophoto">Remove photo</button></div>' : ''}
+    </fieldset>
+    <fieldset><legend>Ko-fi support (optional)</legend>
+      <label class="check"><input type="checkbox" data-path="support.show" ${draft.support.show ? 'checked' : ''}> Show on the Free Requests page</label>
+      ${field('Ko-fi link', 'support.url', draft.support.url, 'inputmode="url"')}
+      ${field('Small link text', 'support.title', draft.support.title)}
+      ${area('Message', 'support.note', draft.support.note)}
+      ${area('Steps (one per line)', 'support.steps', draft.support.steps)}
     </fieldset>
     <fieldset><legend>Link buttons</legend>${links}<div class="row"><button type="button" data-act="add" data-list="links">Add link</button></div></fieldset>
     <fieldset><legend>Home sections</legend>${sections}<div class="row"><button type="button" data-act="add" data-list="sections">Add text section</button></div></fieldset>
@@ -544,7 +613,12 @@ if (db) {
   db.auth.getSession().then(({ data }) => setUser(data.session));
   db.auth.onAuthStateChange((_event, session) => setUser(session));
 }
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { $('more').open = false; render(); window.scrollTo(0, 0); });
+// the ••• menu closes after a choice, a tap outside, or Escape
+document.addEventListener('click', (e) => {
+  if (!$('more').contains(e.target) || e.target.closest('#more a')) $('more').open = false;
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('more').open = false; });
 load();
 </script>
 </body>
