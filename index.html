@@ -172,15 +172,26 @@ const MAX_BYTES = 900000;
 
 const DEFAULTS = {
   name: 'Anwyl 2',
-  tagline: 'Line distribution videos for western boy band songs.',
+  tagline: 'I make line distribution videos for western boy band songs. I enjoy animating them and building stable layouts.',
   accent: '#19e3e0',
   photo: '',
-  links: [{ label: 'YouTube channel', url: CONFIG.YOUTUBE_CHANNEL_URL }],
+  links: [
+    { label: 'Watch highlights', url: '#highlights' },
+    { label: 'YouTube channel', url: CONFIG.YOUTUBE_CHANNEL_URL },
+    { label: 'Email me', url: 'mailto:leejxnn@proton.me' }
+  ],
   sections: [
     { type: 'videos', title: 'Highlights', body: '', show: true },
     { type: 'preview', title: 'Preview', body: 'Everything follows the video theme color. When a member sings, their icon glows, their bar fills, and the lyric lights up.', show: true },
     { type: 'steps', title: 'How each video is made', show: true,
-      body: 'Song selection. I pick the songs.\nSynced lyrics. Timestamps are imported and checked line by line.\nLine assignment. Each line, and individual words where parts overlap, is assigned to a member.\nExport and publish. Video and thumbnail are exported and uploaded.' }
+      body: 'Song selection. I pick the songs.\nSynced lyrics. Timestamps are imported and checked line by line.\nLine assignment. Each line, and individual words where parts overlap, is assigned to a member.\nExport and publish. Video and thumbnail are exported and uploaded.' },
+    { type: 'text', title: 'About me', show: true,
+      body: "I'm a 2nd-year BSIT student who wants to become a Web Developer. I build web projects and make line distribution videos." },
+    { type: 'text', title: 'Skills and tools', show: true,
+      body: 'Programming: HTML, CSS, JavaScript, Java, Python\nTools: GitHub, Alight Motion, Canva' },
+    { type: 'text', title: 'Web projects', show: true,
+      body: 'Line Distribution Editor\nA browser-based tool for editing K-pop line distributions synced to a video, with timeline editing, animated member bars and video export.\n\nLine Distribution Thumbnail Maker\nA browser-based tool for making line distribution video thumbnails, with member icons, a resizable portrait, theme colors and a generated gradient background.\n\nMy role in both: I planned the features, designed the layout, wrote code and tested for bugs, with help from AI tools.' },
+    { type: 'text', title: 'Contact', show: true, body: 'Email: leejxnn@proton.me' }
   ],
   videos: []
 };
@@ -190,6 +201,8 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '');
 const safePhoto = (u) => (/^data:image\/(png|jpe?g|webp);base64,/i.test(u || '') ? u : safeUrl(u));
+// buttons may also open an email or the Highlights page
+const safeLink = (u) => { const t = String(u || '').trim(); return /^(mailto:[^\s@]+@[^\s@]+|#highlights$)/i.test(t) ? t : safeUrl(t); };
 const youTubeId = (u) => (String(u || '').match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/) || [])[1] || '';
 
 const db = window.supabase ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY) : null;
@@ -267,7 +280,7 @@ function render() {
   document.title = site.name + ' — Portfolio';
   $('footerName').textContent = site.name;
   const photo = safePhoto(site.photo);
-  const links = site.links.filter((l) => safeUrl(l.url));
+  const links = site.links.filter((l) => safeLink(l.url));
   const current = location.hash === '#highlights' ? 'highlights' : 'home';
   document.querySelectorAll('nav a').forEach((a) => {
     if (a.dataset.page === current) a.setAttribute('aria-current', 'page');
@@ -281,7 +294,7 @@ function render() {
     <div class="hero">
       ${photo ? `<img class="photo" src="${esc(photo)}" alt="">` : ''}
       <div><h1>${esc(site.name)}</h1><p>${esc(site.tagline)}</p>
-        <div class="links">${links.map((l, i) => `<a class="btn ${i ? '' : 'primary'}" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer">${esc(l.label || 'Link')}</a>`).join('')}</div>
+        <div class="links">${links.map((l, i) => `<a class="btn ${i ? '' : 'primary'}" href="${esc(safeLink(l.url))}" ${safeUrl(l.url) ? 'target="_blank" rel="noopener noreferrer"' : ''}>${esc(l.label || 'Link')}</a>`).join('')}</div>
       </div>
     </div>
     ${site.sections.map(sectionHtml).join('')}`;
@@ -352,7 +365,7 @@ function renderForm(openKey) {
     area('Result', `videos.${i}.result`, v.result) +
     area('Remark', `videos.${i}.remark`, v.remark), removeButton('videos', i))).join('');
   const links = draft.links.map((l, i) => item('links', i, l.label || 'New link',
-    field('Button text', `links.${i}.label`, l.label) + field('Web address (https://...)', `links.${i}.url`, l.url, 'inputmode="url"'), removeButton('links', i))).join('');
+    field('Button text', `links.${i}.label`, l.label) + field('Address (https://..., mailto:email or #highlights)', `links.${i}.url`, l.url, 'inputmode="url"'), removeButton('links', i))).join('');
   const sections = draft.sections.map((s, i) => s.type === 'videos' ? '' : item('sections', i, (s.title || 'Untitled section') + (s.show ? '' : ' (hidden)'),
     `<label class="check"><input type="checkbox" data-path="sections.${i}.show" ${s.show ? 'checked' : ''}> Show on page</label>` +
     field('Heading', `sections.${i}.title`, s.title) +
